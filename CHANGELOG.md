@@ -1,6 +1,6 @@
 # Changelog
 
-## v9.4.0: Tuning (2026-12-18, branch `feat/v9.4-ai-tuning`, not merged; hand-play and fingerprint regeneration still owed)
+## v9.4.0: Tuning (2026-12-18, branch `feat/v9.4-ai-tuning`, not merged; hand-play owed)
 **Gameplay tuning, a sim change:** the 15 fingerprints are regenerated at release and `V8OFF=retune93` restores the v9.2 AI batting numbers.
 
 Sego's hand-play (2026-12-18): AI batting felt weak on Medium, pace easier than spin to hit, both sides easy. He wants Medium harder and Hard harder still, with three levels kept.
@@ -10,7 +10,8 @@ Sego's hand-play (2026-12-18): AI batting felt weak on Medium, pace easier than 
 - **AI pace bowlers:** with no plan, a pace ball's length was drawn from 2.2 to 8.2 m, so only about a quarter landed on a good length (spin has a tighter range): the likely reason pace felt easier than spin. `AI_PACE_DISCIPLINE` (Medium 35%, Hard 50%) now lands the ball in the good-length zone (3.6 to 5.4 m) that often. `V8OFF=bowldisc` switches only this off.
 - **Switches and tools:** `V8OFF=retune93` restores the v9.2 batting numbers and the old pace lengths. `tools/balance.cjs` splits results by bowler kind (`userBatPace`, `userBatSpin`, `aiBatPace`, `aiBatSpin`); the debug ball log carries `kind`. Two old tests pinned to the old values, one test added.
 - **Hand-play:** `docs/HANDPLAY_v9.4.md` is his checklist.
-- **Not verified yet:** the pace-length effect (the test bot's boundary share against pace barely moved) on the AI bowler, fingerprints (they will differ: regenerate with `WRITE=1` after `V8OFF=retune93` shows the 15 references restore), determinism and smoke, and feel on a real match.
+- **Not verified yet:** the pace-length effect (the test bot's boundary share against pace barely moved) on the AI bowler, feel on a real match (his hand-play).
+- **Checked (2026-12-19):** `V8OFF=retune93` reproduces all 15 old fingerprints; `tools/fingerprints.json` regenerated for the new tuning and repeats; determinism passes at Quick and Broadcast; smoke passes all four scenarios; 728 tests pass. Not run: the emulated-phone pass (display code untouched this release; CI runs it on the pull request).
 
 ## v9.3.0: Phone and tooling (merged 2026-12-18; the polish work moved to v9.5)
 **Display and tooling only: sim untouched, no fingerprint change.**

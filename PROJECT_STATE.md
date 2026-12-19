@@ -140,7 +140,7 @@ v5 design decisions:
 | --- | --- | --- |
 | v1 to v8.33 | Prototype through match depth, venues, players, look pass, the shot audit, the `main.js` split, landmarks, moving life, player styles, and v8.33 tournaments (shipped phases: `docs/archive/`) | Shipped (hand-play still owed for parts) |
 | v9 | Presentation: highlights, replay extensions, venue graphics | Planned |
-| v9.4 | Tuning: AI batting harder and more realistic on Medium, Hard a real step up (three levels kept) | Built, hand-play and fingerprint regeneration owed |
+| v9.4 | Tuning: AI batting harder and more realistic on Medium, Hard a real step up (three levels kept) | Built and checked, hand-play owed |
 | v9.5 | Polish: presentation and feel (the roadmap below), plus the older gameplay-feel leftovers | Planned |
 | v9.9 | High quality tier | Planned |
 | v10 | Modes and input | Partly in "Next items" |
