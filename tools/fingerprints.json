@@ -1,75 +1,75 @@
 {
   "quick-bat-classic": {
-    "fp": "03f7b92f",
-    "balls": 41,
+    "fp": "29febbc3",
+    "balls": 32,
     "inputs": 0,
-    "ticks": 18637
+    "ticks": 15777
   },
   "quick-bowl-classic": {
-    "fp": "b138523f",
-    "balls": 38,
-    "inputs": 0,
-    "ticks": 17017
-  },
-  "broadcast-bat-broadcast": {
-    "fp": "c00f7dae",
-    "balls": 43,
-    "inputs": 0,
-    "ticks": 39878
-  },
-  "broadcast-bowl-broadcast": {
-    "fp": "6657feed",
+    "fp": "cd557eee",
     "balls": 42,
     "inputs": 0,
-    "ticks": 38990
+    "ticks": 18504
+  },
+  "broadcast-bat-broadcast": {
+    "fp": "9842e4e6",
+    "balls": 38,
+    "inputs": 0,
+    "ticks": 34916
+  },
+  "broadcast-bowl-broadcast": {
+    "fp": "9276c6df",
+    "balls": 42,
+    "inputs": 0,
+    "ticks": 37586
   },
   "chase-hard": {
-    "fp": "9c677fdb",
-    "balls": 59,
+    "fp": "b3ecd634",
+    "balls": 55,
     "inputs": 0,
-    "ticks": 25350
+    "ticks": 26424
   },
   "lefties-eng-pak": {
-    "fp": "8908e524",
-    "balls": 44,
+    "fp": "f4683e63",
+    "balls": 37,
     "inputs": 0,
-    "ticks": 19544
+    "ticks": 16775
   },
   "human-keys-classic": {
-    "fp": "b4785ab2",
-    "balls": 14,
-    "inputs": 162,
-    "ticks": 5641
+    "fp": "54eb7abf",
+    "balls": 16,
+    "inputs": 170,
+    "ticks": 6436
   },
   "human-keys-broadcast": {
-    "fp": "8ce5aac6",
-    "balls": 15,
-    "inputs": 257,
-    "ticks": 13601
+    "fp": "d7701d07",
+    "balls": 22,
+    "inputs": 360,
+    "ticks": 19922
   },
   "drs-review": {
-    "fp": "865ae3d0",
-    "balls": 71,
-    "inputs": 1704,
-    "ticks": 31026
+    "fp": "cd62a253",
+    "balls": 65,
+    "inputs": 3372,
+    "ticks": 33569
   },
   "sim-over-and-innings": {
-    "fp": "e462a5e4",
-    "balls": 39,
+    "fp": "a6d9abfd",
+    "balls": 33,
     "inputs": 4,
-    "ticks": 13035
+    "ticks": 11694
   },
   "series-match": {
-    "fp": "6206d03e",
-    "balls": 68,
+    "fp": "832bb711",
+    "balls": 57,
     "inputs": 0,
-    "ticks": 46868
+    "ticks": 35605
   },
   "tournament-match": {
-    "fp": "01f8f23d",
-    "balls": 68,
+    "fp": "488af9d2",
+    "balls": 72,
     "inputs": 0,
-    "ticks": 45713
+    "ticks": 48097
   },
   "nets-bat": {
     "fp": "3c451ebb",
@@ -78,10 +78,10 @@
     "ticks": 5919
   },
   "nets-bowl": {
-    "fp": "5a12dc94",
+    "fp": "c9263688",
     "balls": 18,
     "inputs": 2,
-    "ticks": 6037
+    "ticks": 5867
   },
   "challenge": {
     "fp": "c85fe5cc",

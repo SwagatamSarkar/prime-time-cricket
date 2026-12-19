@@ -1,6 +1,6 @@
 # Project State: Prime Time Cricket
 
-**Current version:** v9.3.0 "Polish", started 2026-12-18 (see `CHANGELOG.md`; v9.2.1 "Phone fixes" and v9.2.0 "Xbox pad" before it; the polish roadmap is below). Live build: https://swagatamsarkar.github.io/prime-time-cricket/
+**Current version:** v9.4.0 "Tuning" on `feat/v9.4-ai-tuning` (not merged; AI batting harder and more realistic, AI pace bowlers land more good-length balls; hand-play owed, `docs/HANDPLAY_v9.4.md`; see `CHANGELOG.md`). `main` is v9.3.0 (merged 2026-12-18: phone scoreboard strip, PR checks, new tools). The polish roadmap moved to v9.5 (Sego, 2026-12-18) and is below. Live build: https://swagatamsarkar.github.io/prime-time-cricket/
 **Last updated:** 2026-12-17. Current state and working rules are in `HANDOFF.md`; this file holds the architecture and the roadmap. Shipped phases are in `docs/archive/` (`ROADMAP_shipped_phases.md`, `TRIMMED_2026-12-15.md`).
 **Goal:** Stylized 3D arcade cricket for personal play, browser-based (Vite + Three.js), because Xbox store cricket games are poorly reviewed. PC first; touch controls for phones are on the roadmap (item 19), and the rest of the iOS track (v12, v13) comes later.
 **Owner:** Sego. A hobby project, all rights reserved (`LICENSE`). All players are fictional; no real names, likenesses or logos.
@@ -123,7 +123,7 @@ v5 design decisions:
 - **AI batting uses the same physics and fielding as the human.** At release `aiShotPlan` picks leave/defend/attack, loft, aim, step-out and a planned timing `t` (same units as a human hit: 0 = middle of the window, negative early, positive late). The swing animation starts ~0.12 s before the ball reaches that point, and `physicsStep` registers the hit when the ball crosses the planned z. This makes AI timing independent of frame rate (human contact is checked per frame). `swing.ai` disables the human window test for that swing.
 - **AI intent** rises with the required rate, late overs and difficulty, and falls with wickets lost. It also sets how bravely the AI runs (`aiRunRisk`).
 - **User bowling (v5 simple control).** Before each ball choose line (Leg/Middle/Off = x -0.2/0/0.45 at the stumps) and length (Yorker/Full/Good/Short ranges). `userDelivery` adds error from the bowler's `lineSpread`/`wideChance` and `difficulty.bowlError`; the random variation only supplies the movement. **v6.0:** you also pick pace (Q/E) and release on a sweeping meter; `resolveRelease` turns the press into an error multiplier (and a no-ball roll) that is passed to `userDelivery` as `errMul`, and pace scales ball speed. Each over starts in state `pick` (choose bowler), then `aim`.
-- **Difficulty** (`DIFFICULTIES` in `match.js`): `aiTimingSigma`, `aiAggression`, `bowlError`, `userWindow`, `fieldSkill`, `fieldAdapt`. `adaptField` moves up to three outfielders toward where you keep scoring (boundaries and twos or more) when you bat.
+- **Difficulty** (`DIFFICULTIES` in `match.js`): `aiTimingSigma`, `aiAggression`, `bowlError`, `userWindow`, `fieldSkill`, `fieldAdapt`, `aiPower`, and (v9.4) `aiSpin` (AI timing error against spin) and `aiLoft` (chance to loft). v9.4 also adds AI pace length discipline (`AI_PACE_DISCIPLINE` in `src/ai/setup.js`); `V8OFF=retune93` and `bowldisc` restore the old numbers. `adaptField` moves up to three outfielders toward where you keep scoring (boundaries and twos or more) when you bat.
 - **Record** is one JSON object under `cricket-record-v5` (played/won/lost/tied, streak, best score per match length, results by difficulty, last 10 matches). `normalizeRecord` accepts corrupt storage; pre-v5 `cricket-best-N` keys seed a fresh record only.
 
 ## Known gaps
@@ -140,7 +140,8 @@ v5 design decisions:
 | --- | --- | --- |
 | v1 to v8.33 | Prototype through match depth, venues, players, look pass, the shot audit, the `main.js` split, landmarks, moving life, player styles, and v8.33 tournaments (shipped phases: `docs/archive/`) | Shipped (hand-play still owed for parts) |
 | v9 | Presentation: highlights, replay extensions, venue graphics | Planned |
-| v9.5 | Gameplay feel | Planned |
+| v9.4 | Tuning: AI batting harder and more realistic on Medium, Hard a real step up (three levels kept) | Built and checked, hand-play owed |
+| v9.5 | Polish: presentation and feel (the roadmap below), plus the older gameplay-feel leftovers | Planned |
 | v9.9 | High quality tier | Planned |
 | v10 | Modes and input | Partly in "Next items" |
 | v11 to v13 | Touch, iOS web app, native iOS | Minimal touch pulled forward (item 19); the rest later |
@@ -173,9 +174,9 @@ Each phase can ride along with a feature. Check with `tools/fingerprints.cjs`.
 9. **PR gate (BUILT 2026-12-18 in v9.3 work):** `fingerprints` and `phone` jobs run on every PR (not on the deploy gate). `tools/padcheck.cjs` is **not** in CI yet.
 10. **Naming clean-up (pulled forward from "Selling: parked"; Sego has not yet confirmed):** only the renames, not the lawyer review. English franchises use real county names (Middlesex, Lancashire, Yorkshire and others); "Kolkata Night Hawks" in purple and gold echoes the real Kolkata side (change name stem and colours together); one search pass over the 80 grounds ("Lone Star Park" is also a Texas racetrack); check generated squads against real players. Settle naming rules now so new teams and grounds stop adding to the bill.
 11. **v9.3 playtest wave,** on phones first, then laptops; fixes from it; then the "broadcast" release, decided by the feedback. Before sending it out, hand-play one full tournament on a laptop. Later items stay parked.
-    Player and presentation work for v9.3 is the roadmap in **"v9.3 polish roadmap"** below (outside review of 2026-12-17 merged with Sego's own list, 2026-12-18). Phone notes of 2026-12-18: a card with team names and the venue shows for a few seconds at each over start while batting (the code shows the innings splash only on ball 1 and the intro only at match start: ask him for a screenshot or the ball it follows, then use `tools/overstart.cjs`); the bowling scoreboard blocked the pitch (one-line strip built, not seen on a phone); pace felt easier to hit than spin (parked, see HANDOFF).
+    Player and presentation work is the roadmap in **"v9.5 polish roadmap"** below (scheduled for v9.5 on 2026-12-18) (outside review of 2026-12-17 merged with Sego's own list, 2026-12-18). Phone notes of 2026-12-18: a card with team names and the venue shows for a few seconds at each over start while batting (the code shows the innings splash only on ball 1 and the intro only at match start: ask him for a screenshot or the ball it follows, then use `tools/overstart.cjs`); the bowling scoreboard blocked the pitch (one-line strip built, not seen on a phone); pace felt easier to hit than spin (parked, see HANDOFF).
 
-**Watch list from the review (needs Sego's hand-play before any retune):** Hard difficulty may not reward bowling yet. The AI edges 0.5 to 0.7% of balls on Hard (the test bot 9 to 11%), and perfect bowling moved Hard wickets by only +24 and +10 on seeds 3 and 11, inside the noise of about +-15. Hard chases lose 14 to 21 wickets per 20 matches against 41 to 44 on Medium. AI boundary share is 8 to 14% against the 15 to 20% target (his own record replaces the target). Also check whether the umpire hides the release point in Broadcast on a phone.
+**Watch list from the review (needs Sego's hand-play before any retune; partly answered by v9.4, which raised Hard AI batting to about 9.65 an over and 20% boundaries, but Hard AI batters still lose few wickets to pace, one per 24 to 30 balls):** Hard difficulty may not reward bowling yet. The AI edges 0.5 to 0.7% of balls on Hard (the test bot 9 to 11%), and perfect bowling moved Hard wickets by only +24 and +10 on seeds 3 and 11, inside the noise of about +-15. Hard chases lose 14 to 21 wickets per 20 matches against 41 to 44 on Medium. AI boundary share is 8 to 14% against the 15 to 20% target (his own record replaces the target). Also check whether the umpire hides the release point in Broadcast on a phone.
 
 **Code health (as files are touched, no scheduled release):** the 19 files in `src/game/` form one import cycle around the shared `S` object; break it one seam at a time, starting with `context.js`, and add unit tests for match flow transitions as it breaks. Trim `HANDOFF.md` to current state and rules and drop hand-typed test counts (726, 718 are stale).
 
@@ -245,14 +246,15 @@ Each phase can ride along with a feature. Check with `tools/fingerprints.cjs`.
 - [ ] Highlights and replay extensions (about 2): last wicket or boundary, DRS on the replay, an end-of-match reel.
 - The venue graphics upgrade is items 4 to 6 above (London and Kolkata are the pilots).
 
-#### v9.5 Gameplay feel (planned; after the look work)
-- [ ] Scope comes from Sego's hand-play of v8.5 and v8.6 (DRS, charts, cards, players, nets hints, intro cards, franchise leagues, grounds); leftovers: turn-back that shows, best stand on the result card, Hard balance.
+#### v9.5 Polish and gameplay feel (planned; Sego moved the polish roadmap here on 2026-12-18)
+- [ ] The "v9.5 polish roadmap" section below (items 0 to 12 and the laptop extras).
+- [ ] Scope for gameplay feel comes from Sego's hand-play of v8.5 and v8.6 (DRS, charts, cards, players, nets hints, intro cards, franchise leagues, grounds); leftovers: turn-back that shows, best stand on the result card, Hard balance.
 
 #### v9.9 High quality tier (planned; the heavy item, last)
 - [ ] `src/render/quality.js` still has High identical to Standard. Bloom, grade and sky reflections already ship at Standard (v8.10.0). Planned: ambient occlusion, fuller image-based lighting, higher-resolution textures and models, an automatic pick between Standard and High. About 2 to 4 sessions, paced by M2 frame-rate readings. The players are stylised code-made figures: no code-only work makes them look like a licensed TV game.
 
 #### Leftovers from shipped phases and the 2026-12-11 outside review (unscheduled)
-- [ ] Hand tuning of Easy, Medium and Hard (`DIFFICULTIES` in `src/match/match.js`)
+- [x] Hand tuning of Easy, Medium and Hard (`DIFFICULTIES` in `src/match/match.js`): v9.4 retuned Medium and Hard AI batting and AI pace length (his hand-play, `docs/HANDPLAY_v9.4.md`, still owed; Hard sixes and Hard pace wickets remain low)
 - [ ] Bowler animation checked from the Broadcast bowling camera (hand-play)
 - [ ] Turn-back running that shows (batters misjudge the set-off; re-measure); best stand on the result card
 - [ ] AI field tweaks made the batter slightly better off (not retuned)
@@ -279,8 +281,8 @@ Selling (parked), the iOS web and native apps (v12, v13), large animation asset 
 7. Keep 60 fps on the M2 at Standard; check the `L` overlay by hand.
 8. Do not combine unrelated gameplay and animation changes in one release.
 
-### v9.3 polish roadmap (outside review of 2026-12-17 on v9.2.0, adopted by Sego 2026-12-18; nothing below is built unless marked)
-Selling is out of scope (Sego), so presentation is the biggest score gap (6 of 10). Desktop browser is the main target, phones second. Impact is the reviewer's judgement from tools and screenshots; the game was never hand-played in the review. **Sego chose one v9.3 branch** (not the review's branch per item): one commit series, but still a Broadcast-size before and after screenshot pair for every item, and he merges.
+### v9.5 polish roadmap (outside review of 2026-12-17 on v9.2.0, adopted by Sego 2026-12-18 and scheduled for v9.5 the same day, after v9.4 became the tuning release; nothing below is built unless marked)
+Selling is out of scope (Sego), so presentation is the biggest score gap (6 of 10). Desktop browser is the main target, phones second. Impact is the reviewer's judgement from tools and screenshots; the game was never hand-played in the review. **Sego chose one branch for the whole release** (not the review's branch per item): one commit series, but still a Broadcast-size before and after screenshot pair for every item, and he merges.
 
 **Hard rules for every item:** (1) display-only: nothing the 15 fingerprints cover changes; if a change touches sim state, stop and ask. (2) Replays and share links keep working; input logging stays intact; effects derive from sim events and never feed back. (3) No clock or random in view effects that could leak into the sim; use the existing view-side timing and seeded helpers. (4) Every new effect is gated by the existing quality tier; heavy ones (bloom, depth of field, outline) are off on the phone tier and on by default on desktop High; extend the tiers, never a parallel switch. (5) Camera shake, FOV punch, slow motion and wipes respect Reduced motion. (6) Code-made art only; sound stays WebAudio. (7) Draw calls matter (`?toon` is about 540 extra): prefer instancing and post effects.
 
