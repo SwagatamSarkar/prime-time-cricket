@@ -234,6 +234,22 @@ export class SoundFX {
     this._noise(t, 0.05, { type: 'lowpass', f: 450, q: 0.8, gain: 0.12 * vol });
   }
 
+  // v9.5: the ball into the gloves: a soft low thump with a short leathery slap. `vol` 0..1 (faster ball, harder thump).
+  gloveThump(vol = 0.6) {
+    if (!this.ctx) return;
+    const t = this._t(), v = Math.max(0.2, Math.min(1, vol));
+    this._tone(t, 0.1, { f: 120 + 40 * v, f2: 55, gain: 0.16 + 0.22 * v });
+    this._noise(t, 0.05, { type: 'bandpass', f: 1100, f2: 700, q: 1.1, gain: 0.08 + 0.16 * v });
+  }
+
+  // v9.5: a six: a louder crest of crowd on top of the cheer, a second later (level 0..1 scales with the Crowd setting)
+  sixSwell() {
+    if (!this.ctx || this._amb() <= 0) return;
+    const t = this._t() + 0.35, a = this._amb();
+    this._noise(t, 1.6, { type: 'bandpass', f: 600, f2: 1300, q: 0.5, gain: 0.16 * a, attack: 0.7 });
+    this._noise(t + 0.1, 1.2, { type: 'bandpass', f: 2000, f2: 3000, q: 0.8, gain: 0.06 * a, attack: 0.6 });
+  }
+
   stumps() {
     if (!this.ctx) return;
     const t = this._t();

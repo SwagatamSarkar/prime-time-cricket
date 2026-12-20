@@ -255,6 +255,7 @@ export function stepFielding(dt) {
     if (roll < p) {
       if (nr.diving) f.anim.setDive(nr.h, nr.lat, true, (nr.dist - CATCH_RADIUS) / 1.2); else f.anim.setCatch(nr.h, nr.lat);
       f.anim.setMode(nr.diving ? 'dive' : f.role === 'keeper' ? 'keeperTake' : 'catch');
+      if (!(dbg.v8off && dbg.v8off.soundfeel)) sound.gloveThump(Math.min(1, nr.speed / 30)); // v9.5: a held catch
       holdBall(f);
       if (nr.diving) startDiveSlide(f, nr, true);
       const behindStumps = f.behind;

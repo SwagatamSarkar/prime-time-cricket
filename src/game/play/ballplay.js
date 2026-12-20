@@ -260,6 +260,7 @@ function react(o) {
     boundaryReactions(o.runs);
     if (o.runs === 6) {
     sound.cheer(boundaryLevel(6, S.userBatting));
+    if (!(dbg.v8off && dbg.v8off.soundfeel)) sound.sixSwell(); // v9.5
     mood.hit('six');
     S.stadium.celebrate('six', where);
     umpire.setMode('six');
@@ -467,7 +468,7 @@ function stepPass(dt) {
     ball.vx = ball.vy = ball.vz = 0;
     keeper.mesh.position.x = take.from + take.move;
     ball.x = keeper.mesh.position.x + Math.max(-0.5, Math.min(0.5, take.atX - keeper.mesh.position.x)); ball.y = 0.95; ball.z = kz - 0.5;
-    sound.bounce(0.5);
+    if (dbg.v8off && dbg.v8off.soundfeel) sound.bounce(0.5); else sound.gloveThump(Math.min(1, Math.hypot(...arriving) / 30)); // v9.5: a glove thump, harder for a faster ball
     holdBall(keeper);
     const close = drsOn() && S.swing.used && !S.swing.hitDone && !S.passInfo.wide && Math.abs(S.passInfo.cx - S.strikerRig.root.position.x) <= FALSE_REACH;
     if (close && umpireEdge({ edge: false, close: true }, rand)) { // v8.4: a close miss the umpire mistakes for a nick; the batter can review
