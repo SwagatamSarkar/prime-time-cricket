@@ -132,7 +132,8 @@ v5 design decisions:
 - Balance, feel and most looks are only approved by Sego's hand-play; bots cannot do it. Audio mix is untuned.
 - Frame rate: one short M2 reading (Kolkata, Standard, 60 fps).
 - Awards and player stats do not exist for tournaments; a tied knockout you play is given a winner from the tournament seed unless the match plays its own super over. Keyboard on laptops and Casual touch controls on phones (v8.36, landscape; not yet hand-played on a real phone); no gamepad until v9.2. Weather is drawn but there is no wet pitch, rain sound, rain delay or DLS.
-- New batters pop in (no walk-on). Partnership length is not modelled.
+- New batters pop in (no walk-on; planned for v9.6 with the cutscene work). Partnerships are tracked (`src/match/partnership.js`, v8.3) and shown during play; the best stand is not on the result card yet (planned for v9.5, after the laptop extras).
+- Gaps found by the Lara 2005 comparison (`docs/reviews/2026-12-18-lara-comparison.md`): crowd figures have no heads, shoulders or empty seats; stadium structure (stairways, columns, roof trusses, a landmark per ground) is thin; player look (small heads, no real helmets, stiff fielder and batter animation, no sleeve, trouser or number detail); audio and commentary (text ticker only, no appeal or umpire sounds, richer chants missing, mix untuned); no local multiplayer; the High quality tier equals Standard.
 - The Cricsheet data licence was not verified: do not ship real-player data without checking.
 
 ## Phased roadmap
@@ -270,6 +271,7 @@ Each phase can ride along with a feature. Check with `tools/fingerprints.cjs`.
 
 #### Deferred on purpose
 Selling (parked), the iOS web and native apps (v12, v13), large animation asset replacement.
+Dropped from the Lara 2005 comparison (`docs/reviews/2026-12-18-lara-comparison.md`): licensed real players and teams (fictional names stay), Test and ODI formats (T20-style only), user fielding and running control (stays AI-controlled). Also dropped by Sego, 2026-12-20: licensed motion clips (no spending) and highlight reels (last-ball replay only).
 
 #### Rules for every release (adapted from the outside review)
 1. Read `HANDOFF.md`, this file, the CHANGELOG and the module you will change first. Do not assume a feature is missing; improve what exists. No rewrites of working systems.
@@ -289,8 +291,8 @@ Selling is out of scope (Sego), so presentation is the biggest score gap (6 of 1
 **Checks for every item:** `npm test`, `npm run build`, `node tools/smoke.cjs`, `node tools/determinism.cjs` at Quick and Broadcast, `node tools/fingerprints.cjs` (unchanged); browser tools one at a time with long timeouts; screenshots at Broadcast size on the Classic and Broadcast cameras; say plainly what was not verified (phone feel, frame rate, Xbox). Report per item: what changed, files, before and after, check results, frame time or draw calls, not verified. iPhone Safari has tight memory and GPU limits; stay on WebGL2; no haptics on iOS; audio needs a tap.
 
 **Reprioritized 2026-12-20 (Sego: cheapest first; anything that needs a lot of work moves to v9.6; no spending; no highlights).** The item numbers below stay as they were, so old notes still match; the order of work is this:
-- **v9.5 build order:** 0 (done), 1 impact feel (built, checks pass; Broadcast before and after owed, then commit), 8 `?toon` decision (a comparison, no build), 7 sound feel, 5 ball readability, 4 particles (only what is missing: dust, a pitch puff, grass bits; the contact burst and trail exist), laptop extras "Copy result" and the "How was that match?" prompt, then 11 Whites kit (his earlier order: before any cutscene work; it is the largest item kept in v9.5 because of the readability checks).
-- **Moved to v9.6 (a lot of work):** 2 secondary motion, 3 screen finish, 6 skyline and ground depth, 12 cutscene upgrades, key remapping.
+- **v9.5 build order:** 0 (done), 1 impact feel (built, checks pass; Broadcast before and after owed, then commit), 8 `?toon` decision (a comparison, no build), 7 sound feel, 5 ball readability, 4 particles (only what is missing: dust, a pitch puff, grass bits; the contact burst and trail exist), laptop extras "Copy result" and the "How was that match?" prompt, a **best stand line on the result card** (added 2026-12-20 from the Lara review; small: the data is already in `Partnership.best`), then 11 Whites kit (his earlier order: before any cutscene work; it is the largest item kept in v9.5 because of the readability checks).
+- **Moved to v9.6 (a lot of work):** a walk-on for new batters (with item 12's walk-out), 2 secondary motion, 3 screen finish, 6 skyline and ground depth, 12 cutscene upgrades, key remapping.
 - **Dropped:** 10 licensed motion clips (he will not spend money; code-made motion only). 9 replay wipes and a highlights reel: **no highlights**; the last-ball replay that exists stays as it is, nothing new is built unless he finds a gap.
 - Decisions for item 1 (2026-12-20): Reduced motion turns hit-stop, slow motion, shake and FOV punch all off (flash halved); camera nudge on sixes only, kept gentle (`SIX_NUDGE`, `V8OFF=sixnudge`).
 
