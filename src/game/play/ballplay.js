@@ -1,7 +1,7 @@
 // Split out of main.js (v8.32): ball physics, finishing a delivery and reactions.
 import { countBall } from '../../match/boundaryrate.js';
 import { HUD_LENGTH, PAD_Z, RED, allFielders, ball, batAssist, batSgn, bowlerAnim, byeRunning, chartsOff, coach, commentaryOn, dbg, drsOn, fx, fxOn, fxr, gfxOn, hatTrick, histOf, holdBall, innings, joinWhy, keeper, lastReact, latOf, markerOn, mood, nearStumps, order, renderScore, runners, say, shotMem, showBanner, showCard, showLower, showPitchMap, showTiming, simAfter, smooth01, sound, stand, standOff, stats, tipOf, trackPts, umpire } from '../context.js';
-import { bounceProfile, framesSlow, scaleProfile, wicketProfile } from '../../render/connect.js';
+import { bounceProfile, framesSlow, grassProfile, scaleProfile, wicketProfile } from '../../render/connect.js';
 import { S } from '../state.js';
 import { BALL_R, BAT_Z, CONTACT_HALF, CONTACT_Z, STUMP_HALF_WIDTH, STUMP_HEIGHT, WIDE_LINE, predictLanding, stepBall } from '../../ball/physics.js';
 import { pitchReport } from '../../ball/landing.js';
@@ -260,6 +260,7 @@ function react(o) {
     boundaryReactions(o.runs);
     if (o.runs === 6) {
     sound.cheer(boundaryLevel(6, S.userBatting));
+    if (!(dbg.v8off && dbg.v8off.soundfeel)) sound.sixSwell(); // v9.5
     mood.hit('six');
     S.stadium.celebrate('six', where);
     umpire.setMode('six');
@@ -297,6 +298,7 @@ export function physicsStep(dt) {
     if (S.state === 'bowling' && ball.bounces === 1) S.trackBounce = [ball.x, Math.max(0.03, ball.y), ball.z];
     sound.bounce(Math.min(1, 0.35 + Math.abs(ball.vy) / 8));
     if (wasOnPitch && S.state === 'bowling') onPitchBounce();
+    else if (S.state === 'hit' && fxOn() && !(dbg.v8off && dbg.v8off.grassfx)) { const g = grassProfile({ speed: Math.hypot(ball.vx, ball.vz), slowFrames: framesSlow(S.frameMs) || S.tier === 'low' }); if (g.n > 0) fxr.grass(ball.x, ball.z, g.n, g.lift); } // v9.5: grass flecks off an outfield bounce
     if (ball.bounces === 1 && S.state === 'bowling') onFirstBounce();
   }
 
@@ -467,7 +469,7 @@ function stepPass(dt) {
     ball.vx = ball.vy = ball.vz = 0;
     keeper.mesh.position.x = take.from + take.move;
     ball.x = keeper.mesh.position.x + Math.max(-0.5, Math.min(0.5, take.atX - keeper.mesh.position.x)); ball.y = 0.95; ball.z = kz - 0.5;
-    sound.bounce(0.5);
+    if (dbg.v8off && dbg.v8off.soundfeel) sound.bounce(0.5); else sound.gloveThump(Math.min(1, Math.hypot(...arriving) / 30)); // v9.5: a glove thump, harder for a faster ball
     holdBall(keeper);
     const close = drsOn() && S.swing.used && !S.swing.hitDone && !S.passInfo.wide && Math.abs(S.passInfo.cx - S.strikerRig.root.position.x) <= FALSE_REACH;
     if (close && umpireEdge({ edge: false, close: true }, rand)) { // v8.4: a close miss the umpire mistakes for a nick; the batter can review

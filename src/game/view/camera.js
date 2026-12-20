@@ -2,6 +2,9 @@
 import { S } from '../state.js';
 import { RUNUP_HFOV, SIX_HFOV, WIDE_HFOV, broadcastHfov, broadcastHome, broadcastShot, lensFov, normalizeCamera, phaseFor, sixShot, wideShot } from '../../camera/broadcast.js';
 import { fadeThrough, logInput, updateButtons } from '../flow/session.js';
+import { ballSpin } from '../../ball/balllook.js';
+import * as THREE from 'three';
+const _spinAxis = new THREE.Vector3(), _zAxis = new THREE.Vector3(0, 0, 1), _seamQ = new THREE.Quaternion();
 import { CAM_HOME, HOLD_BLEND, IN_HAND_SCALE, RELEASE_BLEND, aimMarker, allFielders, ball, ballMesh, bcLook, bcPos, blob, bowlerAnim, camLook, camTarget, camera, dbg, fxr, holdPoint, keys, kf, landMarker, landMat, lat, markerOn, radarCtx, radarEl, recorder, relOff, shadowCam, sixPos, smooth01, sound, spreadCur, spreadRing, stanceEl, tmpLook, visualCam } from '../context.js';
 import { INTENT_LABEL } from '../../batting/intent.js';
 import { BAT_Z, BOUNDARY, BOWL_Z } from '../../ball/physics.js';
@@ -114,7 +117,13 @@ export function updateBallVisual(dt, inPlay) {
     ballMesh.position.lerp(S.ballHeld.anim.heldAt(holdPoint), smooth01(S.ballHeld.t / HOLD_BLEND));
     blob.position.set(ballMesh.position.x, 0.02, ballMesh.position.z);
   }
-  if (ballMesh.visible && inPlay) { ballMesh.rotation.x -= dt * 22; ballMesh.rotation.z += dt * 3; }
+  if (ballMesh.visible && inPlay) {
+    if (S.state === 'bowling' && S.variation && !(dbg.v8off && dbg.v8off.balllook)) { // v9.5: before it is hit, the seam shows swing and spin
+      const sp = ballSpin(S.bowlerKind, S.variation.swing, S.variation.turn);
+      S.ballSpinA = (S.ballSpinA || 0) + dt * sp.rate;
+      ballMesh.quaternion.setFromAxisAngle(_spinAxis.set(Math.cos(sp.tilt), Math.sin(sp.tilt), 0), -S.ballSpinA).premultiply(_seamQ.setFromAxisAngle(_zAxis, sp.seam));
+    } else { ballMesh.rotation.x -= dt * 22; ballMesh.rotation.z += dt * 3; }
+  }
   blob.scale.setScalar(Math.max(0.4, 1.4 - ball.y * 0.15));
 }
 // tick phase: the camera for this state (intro, outro, menu, Classic, Broadcast)

@@ -92,7 +92,7 @@ async function run(browser, sz) {
   await fits('bowl panel', ['#bowlpanel', '#score', '#bowlcard', '#cards']);
   // play on to the result with the bot, then the result card
   await page.evaluate(() => { window.__cricket.dbg.autoplay = true; window.__cricket.dbg.holdBreak = false; });
-  await until(() => window.__cricket.state === 'finished', 'the match', 60, 6000);
+  await until(() => window.__cricket.state === 'finished' && !!window.__cricket.match && window.__cricket.match.isOver, 'the match', 60, 6000); // v9.5: 'finished' is also the end of innings 1, and autoplay starts the chase at once, so a sample that landed there shot the start of the chase (the v9.4 PR failure)
   await step(30); await page.waitForTimeout(1200); await shot('result');
   if (!(await page.locator('#result.show').count())) note(sz.name, 'result card is not showing');
   await fits('result card', ['#rcard']);
@@ -154,9 +154,9 @@ async function touchPass(browser) {
     for (let i = 0; i < 40 && !['bowling', 'runup', 'aim', 'pick'].includes(await st()); i++) { const s = await st(); if (s === 'toss' || s === 'intro') await page.keyboard.press(' '); await step(30); }
   };
 
-  // ---- one full match: bat two overs by touch (tap, swipe right, swipe left, swipe up, a held Defend), then bowl two overs by touch (strip, pace, Release)
+  // ---- one full match: bowl two overs by touch (strip, pace, Release), then chase by touch (tap, swipe right, swipe left, swipe up, a held Defend)
   const countOf = (log, t) => (log.inputs || []).filter((e) => e[1] === 'tch' && e[2][0] === t).length;
-  const log = await playMatch('bat', async () => {
+  const log = await playMatch('bowl', async () => { // v9.5: bowl first. Batting first, the blind scripted taps lose wickets fast against the v9.4 bowling (1 run, 7 wickets, target 2), the chase ends in one ball and almost nothing is bowled
     await toLive();
     let swings = 0, releases = 0, shotsDone = {};
     const seq = ['tap', 'right', 'left', 'up', 'defend', 'tap', 'upright', 'left'];
@@ -203,7 +203,7 @@ async function touchPass(browser) {
       }
       await step(s === 'bowling' ? 3 : 15);
     }
-    console.log('swings', swings, 'releases', releases);
+    console.log('swings', swings, 'releases', releases, 'innings (runs, wickets, balls):', JSON.stringify(await page.evaluate(() => (window.__cricket.match.innings || []).map((i) => [i.runs, i.wickets, i.legalBalls]))), 'target', await page.evaluate(() => window.__cricket.match.target));
     if (swings < 6) bad(`bat: only ${swings} balls were swung at`);
     if (releases < 3) bad(`bowl: only ${releases} balls were released`); // the chase can end early
   });

@@ -83,6 +83,10 @@ export const OPTION_HELP = {
     off: 'The pitch plays the same from the first ball to the last.',
     on: 'The pitch wears as balls are bowled on it: more turn, less bounce, and the odd uneven one.',
   },
+  whites: {
+    off: 'Each side plays in its own team colours.',
+    on: 'Both sides play in white, with the team colour on the collar, sleeves, number and headwear.',
+  },
   marker: { on: 'Shows where the ball will bounce, and your target, spread and pitch map when you bowl.', off: 'No markers on the pitch: read the ball yourself.' },
   camera: { classic: 'Behind the batter. The view the timing window is tuned for.', broadcast: 'The TV view from behind the bowler, with cuts after a hit. The timing window is a little wider.' },
   time: { day: 'Sets the light. Each ground suggests its own time of day.', dusk: 'Warm light, long shadows.', night: 'Floodlights.' },

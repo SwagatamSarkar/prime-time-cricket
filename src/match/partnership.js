@@ -53,3 +53,11 @@ export function partnershipLine(p) {
   if (!p || (p.runs === 0 && p.balls === 0)) return '';
   return `Stand ${p.runs} (${p.balls})`;
 }
+
+/** v9.5: the best stand as a result-card line: "62 (41) Chandak & Zaveri" (surnames), or '-' when there was none. */
+export function bestStandText(b) {
+  if (!b || !(b.runs > 0)) return '-';
+  const last = (n) => String(n || '').trim().split(/\s+/).pop();
+  const names = (b.pair || []).map(last).filter(Boolean);
+  return `${b.runs} (${b.balls})${names.length ? ` ${names.join(' & ')}` : ''}`;
+}

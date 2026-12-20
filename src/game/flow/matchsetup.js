@@ -23,6 +23,7 @@ import { normalizeDrs } from '../../umpiring/drs.js';
 import { normalizeGfx } from '../../hud/gfx.js';
 import { normalizeCommentary } from '../../audio/commentary.js';
 import { normalizeWear, wearRate } from '../../ball/wear.js';
+import { normalizeWhites, whitesKit } from '../../players/whites.js';
 import { normalizeWeather } from '../../weather/weather.js';
 import { conditionMuls } from '../../ball/conditions.js';
 import { updateWear } from '../play/delivery.js';
@@ -101,16 +102,18 @@ export function setupSides() {
   S.battingRoster = makeRoster(batId);
   S.bowlingRoster = makeRoster(fieldId);
 
-  for (const b of batters) b.setKit({ shirt: S.battingTeam.primary, helmet: S.battingTeam.secondary, trim: S.battingTeam.secondary, numColor: S.battingTeam.secondary, sponsor: sponsorFor(S.battingTeam.id), pattern: patternFor(S.battingTeam.id) });
+  const whites = normalizeWhites(S.cfg.whites) === 'on';
+  const wb = whites ? whitesKit(S.battingTeam) : null, wf = whites ? whitesKit(S.fieldingTeam, wb.trim) : null; // v9.5: the fielding side steers clear of the batting side's trim
+  for (const b of batters) b.setKit(wb ? { ...wb, sponsor: sponsorFor(S.battingTeam.id) } : { shirt: S.battingTeam.primary, helmet: S.battingTeam.secondary, trim: S.battingTeam.secondary, numColor: S.battingTeam.secondary, sponsor: sponsorFor(S.battingTeam.id), pattern: patternFor(S.battingTeam.id) });
   const fk = kitFor(S.fieldingTeam, S.battingTeam);
-  const fkit = { shirt: fk.shirt, trim: S.fieldingTeam.secondary, numColor: S.fieldingTeam.secondary, sponsor: sponsorFor(S.fieldingTeam.id), pattern: patternFor(S.fieldingTeam.id) };
+  const fkit = wf ? { ...wf, sponsor: sponsorFor(S.fieldingTeam.id) } : { shirt: fk.shirt, trim: S.fieldingTeam.secondary, numColor: S.fieldingTeam.secondary, sponsor: sponsorFor(S.fieldingTeam.id), pattern: patternFor(S.fieldingTeam.id) };
   bowlerAnim.setKit(fkit);
   const squad = S.bowlingRoster.players;
   const wk = squad.find((p) => p.role === 'keeper') || squad[10];
   const others = squad.filter((p) => p !== wk);
   fielders.forEach((f, i) => { const nm = others[i % others.length].name; f.anim.setKit({ ...fkit, ...lookFor(nm) }); f.anim.setTraits(traitsFor(nm)); });
   keeper.anim.setTraits(traitsFor(wk.name));
-  keeper.anim.setKit({ ...fkit, helmet: S.fieldingTeam.secondary, ...lookFor(wk.name) });
+  keeper.anim.setKit({ ...fkit, helmet: wf ? wf.helmet : S.fieldingTeam.secondary, ...lookFor(wk.name) });
   document.documentElement.style.setProperty('--team', vivid(S.battingTeam));
 
   // Against the user the AI fields at the difficulty's skill; the user's own fielders are unchanged.
@@ -140,7 +143,7 @@ export function newMatch(c) {
   S.practiceOn = false;
   S.challenge = null; S.challengeResult = null;
   hideNets();
-  S.cfg = { ...c, difficulty: DIFFICULTIES[c.difficulty] ? c.difficulty : 'medium', pace: normalizePace(c.pace), drs: normalizeDrs(c.drs), gfx: normalizeGfx(c.gfx), commentary: normalizeCommentary(c.commentary), wear: normalizeWear(c.wear) };
+  S.cfg = { ...c, difficulty: DIFFICULTIES[c.difficulty] ? c.difficulty : 'medium', pace: normalizePace(c.pace), drs: normalizeDrs(c.drs), gfx: normalizeGfx(c.gfx), commentary: normalizeCommentary(c.commentary), wear: normalizeWear(c.wear), whites: normalizeWhites(c.whites) };
   loadVenue(resolveVenue(normalizeVenue(c.venue), () => 0)); // beginRun already made it concrete
   { const vv = venueById(resolveVenue(normalizeVenue(c.venue), () => 0)); S.cfg.weather = normalizeWeather(c.weather, vv ? vv.weather : ['clear']); S.condMul = conditionMuls(vv, S.cfg.weather); S.wearRateNow = wearRate(vv, S.cfg.weather); S.wearBalls = 0; updateWear(); S.stadium.setWeather(S.cfg.weather); }
   S.stance = 'balanced';

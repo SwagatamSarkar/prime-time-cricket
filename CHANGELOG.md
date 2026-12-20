@@ -1,5 +1,20 @@
 # Changelog
 
+## v9.5.0: Polish (2026-12-20, branch `feat/v9.5-polish`, not merged; hand-play owed)
+**Display and audio only: sim untouched, the 15 fingerprints identical.** Reprioritized cheapest first on 2026-12-20: secondary motion, screen finish, skyline depth, cutscenes and key remapping moved to v9.6; licensed clips, highlight reels and the laptop extras (Copy result, feedback prompt) dropped.
+
+- **Impact feel:** Reduced motion now turns hit-stop, slow motion, shake and the FOV punch fully off (it only halved shake and flash before; the edge-catch slow motion ignored it). Sixes get a gentle camera nudge at contact (about 1.2 degrees, no hit-stop); fours get none. `V8OFF=sixnudge`.
+- **Sound:** a glove thump for the keeper's take and held catches (they played the bounce sound), and a crowd swell on sixes, scaled by the Crowd setting. `V8OFF=soundfeel`. Not heard by Claude.
+- **Ball:** red by day, white at dusk and night with a dark green seam (red always with the Whites kit); a soft glow at dusk and night; the seam spin shows swing and spin before the ball is hit; a slightly thicker seam. `V8OFF=balllook`.
+- **Night:** several fainter floodlit shadows per player, desktop only (not on phones or the Low tier), one instanced draw call, half strength at dusk. `V8OFF=floodshadows`.
+- **Grass flecks** where a hit ball lands on the outfield (`V8OFF=grassfx`).
+- **Best stand** tile on the result card (surnames, runs and balls), from the partnership data that already existed.
+- **Whites kit** (Setup, off by default, saved with the other settings): cream with a faint team wash, team colour on collar, sleeves, number and headwear; the fielding side steers clear of the batting side's trim. Not in share links. `src/players/whites.js`.
+- **`?toon` compared and left off:** 548 extra draw calls for a small gain.
+- **Tools:** `tools/impactshots.cjs`, `tools/nightshots.cjs`, `tools/whitesshots.cjs`; the contact sheet (`tools/playersheet.cjs`) now runs day and night; the phone pass waits for the match end and bowls first.
+- **Docs:** `docs/reviews/2026-12-18-lara-comparison.md` (outside comparison, where each suggestion went), `docs/HANDPLAY_v9.5.md`, the lighter checks rule for looks-only releases.
+- **Checked (2026-12-20):** 740 tests pass; fingerprints identical; determinism passes at Quick and Broadcast; smoke passes all four scenarios; Broadcast frames for the night shadows, the Whites kit (three pairs, day and night) and the white ball. **Not verified:** the item 1 effect in a still (frames match: it lasts 0.2 s, covered by a unit test instead), sound, seam spin at Broadcast size, frame time on the M2, anything on a real phone, and the phone pass in CI (it runs once the PR is raised).
+
 ## v9.4.0: Tuning (2026-12-18, branch `feat/v9.4-ai-tuning`, not merged; hand-play owed)
 **Gameplay tuning, a sim change:** the 15 fingerprints are regenerated at release and `V8OFF=retune93` restores the v9.2 AI batting numbers.
 

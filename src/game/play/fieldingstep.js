@@ -9,7 +9,7 @@ import { setupFit } from '../../ai/setup.js';
 import { aiMoveEdgeOf } from '../../ball/edges.js';
 import { poseOf } from '../../batting/shots.js';
 import { flawFor } from '../../batting/mistime.js';
-import { connectProfile, connectTier } from '../../render/connect.js';
+import { connectProfile, connectTier, scaleProfile, framesSlow, SIX_NUDGE } from '../../render/connect.js';
 import { finishDelivery, fxTrigger, runResult, startDiveSlide, stepDiveSlide } from './ballplay.js';
 import { setState } from '../flow/session.js';
 import { gradeTiming, withMs } from '../../batting/timing.js';
@@ -136,7 +136,8 @@ export function registerHit(t, ms = null) { // ms: your own timing, shown in the
     if (ic) { S.hitInfo.chaser = bf[ic.index]; S.hitInfo.landing = { x: ic.x, z: ic.z }; S.hitInfo.meet = null; }
     S.hitInfo.behind = true;
   }
-  if (shot.edge && fxOn()) fx.trigger({ hitStop: 0.05, slowScale: 0.45, slowDur: 0.6, shake: 0.03, shakeDur: 0.15 });
+  if (shot.edge && fxOn()) fx.trigger(scaleProfile({ hitStop: 0.05, slowScale: 0.45, slowDur: 0.6, shake: 0.03, shakeDur: 0.15, punch: 0, flash: 0, particles: 0, dust: 0 }, { reduceMotion: S.cfg.motion === 'reduced' })); // v9.5: Reduced motion turns it off
+  else if (S.hitInfo.six && fxOn() && !(dbg.v8off && dbg.v8off.sixnudge)) fx.trigger(scaleProfile(SIX_NUDGE, { reduceMotion: S.cfg.motion === 'reduced', slowFrames: framesSlow(S.frameMs) || S.tier === 'low' })); // v9.5: sixes only
   setState('hit');
   S.stateTime = 0;
 
@@ -254,6 +255,7 @@ export function stepFielding(dt) {
     if (roll < p) {
       if (nr.diving) f.anim.setDive(nr.h, nr.lat, true, (nr.dist - CATCH_RADIUS) / 1.2); else f.anim.setCatch(nr.h, nr.lat);
       f.anim.setMode(nr.diving ? 'dive' : f.role === 'keeper' ? 'keeperTake' : 'catch');
+      if (!(dbg.v8off && dbg.v8off.soundfeel)) sound.gloveThump(Math.min(1, nr.speed / 30)); // v9.5: a held catch
       holdBall(f);
       if (nr.diving) startDiveSlide(f, nr, true);
       const behindStumps = f.behind;

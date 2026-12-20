@@ -50,6 +50,7 @@ import { normalizeVolume } from '../audio/audio.js';
 import { DRS_SETTINGS, DRS_LABEL, normalizeDrs } from '../umpiring/drs.js';
 import { GFX_SETTINGS, GFX_LABEL, normalizeGfx } from '../hud/gfx.js';
 import { WEAR_SETTINGS, WEAR_LABEL, normalizeWear } from '../ball/wear.js';
+import { WHITES_SETTINGS, WHITES_LABEL, normalizeWhites } from '../players/whites.js';
 import { COMMENTARY_SETTINGS, COMMENTARY_LABEL, normalizeCommentary } from '../audio/commentary.js';
 import { canFade, normalizeFade } from '../weather/daynight.js';
 import { groundReport, squadReport, OPTION_HELP, weatherHelp, tipAt, TIPS } from './menuinfo.js';
@@ -80,6 +81,7 @@ export function initMenu({ onStart, onPractice, onPreview, onVenue, onWeather, o
     gfx: normalizeGfx(saved.gfx), // v8.4: broadcast cards
     commentary: normalizeCommentary(saved.commentary), // v8.7: the text ticker
     wear: normalizeWear(saved.wear), // v8.15: pitch wear, off unless chosen
+    whites: normalizeWhites(saved.whites), // v9.5: whites kit, off unless chosen
     motion: ['full', 'reduced'].includes(saved.motion) ? saved.motion : (prefersReducedMotion() ? 'reduced' : 'full'),
   };
   const CROWD = { off: 0, low: 0.6, normal: 1 };
@@ -178,6 +180,7 @@ export function initMenu({ onStart, onPractice, onPreview, onVenue, onWeather, o
             <div class="orow"><div class="oh"><b>Broadcast cards</b><small id="h-gfx"></small></div><div id="m-gfx" class="seg"></div></div>
             <div class="orow"><div class="oh"><b>Commentary ticker</b><small id="h-comm"></small></div><div id="m-comm" class="seg"></div></div>
             <div class="orow"><div class="oh"><b>Pitch wear</b><small id="h-wear"></small></div><div id="m-wear" class="seg"></div></div>
+            <div class="orow"><div class="oh"><b>Whites kit</b><small id="h-whites"></small></div><div id="m-whites" class="seg"></div></div>
             <div class="orow"><div class="oh"><b>Ball marker</b><small id="h-marker"></small></div><div id="m-marker" class="seg"></div></div>
             <div class="orow"><div class="oh"><b>Camera</b><small id="h-camera"></small></div><div id="m-camera" class="seg"></div></div>
           </div>
@@ -319,6 +322,7 @@ export function initMenu({ onStart, onPractice, onPreview, onVenue, onWeather, o
     $('#h-gfx').textContent = OPTION_HELP.gfx[cfg.gfx] || '';
     $('#h-comm').textContent = OPTION_HELP.commentary[cfg.commentary] || '';
     $('#h-wear').textContent = OPTION_HELP.wear[cfg.wear] || '';
+    $('#h-whites').textContent = OPTION_HELP.whites[cfg.whites] || '';
     $('#h-marker').textContent = OPTION_HELP.marker[cfg.marker] || '';
     $('#h-camera').textContent = OPTION_HELP.camera[getCamera ? getCamera() : 'classic'] || '';
     $('#m-sum').textContent = setupSummary(cfg, (d) => difficultyOf(d).label) + ' · ' + (v ? v.city : 'Random ground') + ' · ' + cfg.time + (cfg.weather !== 'clear' ? ' · ' + WEATHER[cfg.weather].label : '');
@@ -461,6 +465,7 @@ export function initMenu({ onStart, onPractice, onPreview, onVenue, onWeather, o
     seg($('#m-gfx'), GFX_SETTINGS.map((v) => [v, GFX_LABEL[v]]), cfg.gfx, (v) => { cfg.gfx = normalizeGfx(v); persist(); renderOptions(); });
     seg($('#m-comm'), COMMENTARY_SETTINGS.map((v) => [v, COMMENTARY_LABEL[v]]), cfg.commentary, (v) => { cfg.commentary = normalizeCommentary(v); persist(); renderOptions(); });
     seg($('#m-wear'), WEAR_SETTINGS.map((v) => [v, WEAR_LABEL[v]]), cfg.wear, (v) => { cfg.wear = normalizeWear(v); persist(); renderOptions(); });
+    seg($('#m-whites'), WHITES_SETTINGS.map((v) => [v, WHITES_LABEL[v]]), cfg.whites, (v) => { cfg.whites = normalizeWhites(v); persist(); renderOptions(); });
     seg($('#m-drs'), DRS_SETTINGS.map((v) => [v, DRS_LABEL[v]]), cfg.drs, (v) => { cfg.drs = normalizeDrs(v); persist(); renderOptions(); });
     seg($('#m-pace'), PACES.map((v) => [v, PACE_LABEL[v]]), cfg.pace, (v) => { cfg.pace = normalizePace(v); persist(); renderOptions(); });
     if (getCamera) seg($('#m-camera'), CAMERAS.map((v) => [v, CAMERA_LABEL[v]]), getCamera(), (v) => { onCamera?.(v); renderOptions(); });

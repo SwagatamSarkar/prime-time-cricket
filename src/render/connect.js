@@ -106,6 +106,14 @@ export function bounceProfile({ speed = 24, length = 4.5 } = {}) {
   };
 }
 
+// ---------------------------------------------------------------- grass flecks
+// v9.5: a hit ball landing on the outfield kicks up a few flecks of grass. speed: ground speed of the ball in m/s. None for a slow ball.
+export function grassProfile({ speed = 0, slowFrames = false } = {}) {
+  const sp = Number.isFinite(speed) ? speed : 0;
+  if (sp < 7) return { n: 0 };
+  return { n: Math.round(clamp(sp / 7, 2, 6) * (slowFrames ? 0.5 : 1)), lift: clamp(0.8 + sp / 20, 0.8, 2.4) };
+}
+
 // ---------------------------------------------------------------- wickets
 const WICKET = {
   bowled:         { hitStop: 0.09, slowScale: 0.40, slowDur: 0.35, shake: 0.16, shakeDur: 0.30, punch: 2.0, punchDur: 0.3,  flash: 0.70, particles: 18, dust: 6, shock: 1,   trail: 0,    color: '#ff9f80' },
@@ -118,12 +126,17 @@ const WICKET = {
 export const wicketProfile = (how) => ({ ...lim(WICKET[how] || WICKET.caught), how: WICKET[how] ? how : 'caught' });
 
 // ---------------------------------------------------------------- reduce motion and slow frames
-// Halves shake, punch and flash for reduce-motion, and again when frames are running slow.
+// v9.5: Reduced motion switches hit-stop, slow motion, shake and FOV punch off (the flash is only halved); slow frames halve shake, punch and flash and trim particles.
 export function scaleProfile(p, { reduceMotion = false, slowFrames = false } = {}) {
   const k = (reduceMotion ? 0.5 : 1) * (slowFrames ? 0.5 : 1);
   if (k === 1) return p;
-  return { ...p, shake: p.shake * k, punch: p.punch * k, flash: p.flash * k, particles: Math.round(p.particles * (slowFrames ? 0.5 : 1)), dust: Math.round(p.dust * (slowFrames ? 0.5 : 1)) };
+  const q = { ...p, shake: p.shake * k, punch: p.punch * k, flash: p.flash * k, particles: Math.round(p.particles * (slowFrames ? 0.5 : 1)), dust: Math.round(p.dust * (slowFrames ? 0.5 : 1)) };
+  if (reduceMotion) { q.hitStop = 0; q.slowScale = 1; q.slowDur = 0; q.shake = 0; q.punch = 0; }
+  return q;
 }
+
+// v9.5: a small camera nudge on a six at the moment of contact (fours get none; Sego, 2026-12-20). View only: no hit-stop or slow motion, so game time is untouched.
+export const SIX_NUDGE = { hitStop: 0, slowScale: 1, slowDur: 0, shake: 0.04, shakeDur: 0.16, punch: 1.2, punchDur: 0.2, flash: 0, particles: 0, dust: 0 };
 
 // Frame-time average -> are frames slow? (used to halve effects). ms: smoothed frame time.
 export const framesSlow = (ms) => Number.isFinite(ms) && ms > 22;

@@ -10,7 +10,7 @@ import {
 } from '../src/ball/landing.js';
 import {
   TIERS, TIER_T, LIMITS, connectTier, connectProfile, RELEASE_TIERS, releaseProfile, bounceProfile, wicketProfile,
-  scaleProfile, framesSlow, FxClock,
+  scaleProfile, framesSlow, FxClock, SIX_NUDGE, grassProfile,
 } from '../src/render/connect.js';
 
 const seeded = (seed) => () => {
@@ -249,15 +249,19 @@ test('wicket profiles: bowled is the biggest, run out the smallest, unknown kind
   assert.deepEqual(wicketProfile('caught behind').shake, c.shake);
 });
 
-test('reduce motion halves shake and flash; slow frames halve them again and trim particles', () => {
+test('reduce motion turns hit-stop, slow motion, shake and punch off and halves the flash; slow frames halve them again and trim particles', () => {
   const p = connectProfile('perfect', { type: 'drive', vel: [0, 5, -26] });
   const rm = scaleProfile(p, { reduceMotion: true });
-  assert.ok(Math.abs(rm.shake - p.shake / 2) < 1e-12 && Math.abs(rm.flash - p.flash / 2) < 1e-12);
+  assert.ok(Math.abs(rm.flash - p.flash / 2) < 1e-12);
+  assert.equal(rm.shake, 0); assert.equal(rm.punch, 0); assert.equal(rm.hitStop, 0); assert.equal(rm.slowDur, 0); assert.equal(rm.slowScale, 1);
   assert.equal(rm.particles, p.particles);
-  assert.equal(rm.hitStop, p.hitStop);
+  const sf = scaleProfile(p, { slowFrames: true });
+  assert.ok(Math.abs(sf.shake - p.shake / 2) < 1e-12 && sf.hitStop === p.hitStop);
   const both = scaleProfile(p, { reduceMotion: true, slowFrames: true });
-  assert.ok(Math.abs(both.shake - p.shake / 4) < 1e-12);
+  assert.ok(Math.abs(both.flash - p.flash / 4) < 1e-12);
   assert.ok(both.particles < p.particles);
+  const six = scaleProfile(SIX_NUDGE, { reduceMotion: true });
+  assert.ok(SIX_NUDGE.hitStop === 0 && SIX_NUDGE.slowDur === 0 && SIX_NUDGE.punch > 0 && six.punch === 0 && six.shake === 0);
   assert.equal(scaleProfile(p), p);
   assert.equal(framesSlow(16.7), false);
   assert.equal(framesSlow(30), true);
@@ -377,4 +381,20 @@ test('while aiming, every target ring clears the bowling panel (home view does n
     if (screenY([a.x, 0.04, a.z], pos, home, vfov) > PANEL_TOP_FRAC) homeHidden++;
   }
   assert.ok(homeHidden >= 6, `the old view hid ${homeHidden} of 12 targets behind the panel`);
+});
+
+test('v9.5: the six nudge moves the camera briefly, leaves game time alone, and is silent under reduced motion', () => {
+  const run = (p) => { const c = new FxClock(); c.trigger(p); let maxShake = 0, maxZoom = 0, game = 0; for (let i = 0; i < 40; i++) { const r = c.step(0.01); maxShake = Math.max(maxShake, Math.abs(r.shake[0]), Math.abs(r.shake[1])); maxZoom = Math.max(maxZoom, r.zoom); game += r.dt; } return { maxShake, maxZoom, game }; };
+  const on = run(SIX_NUDGE), off = run(scaleProfile(SIX_NUDGE, { reduceMotion: true }));
+  assert.ok(on.maxZoom > 1 && on.maxZoom <= 1.2 && on.maxShake > 0 && on.maxShake < 0.05);
+  assert.ok(Math.abs(on.game - 0.4) < 1e-9, 'game time runs at full speed');
+  assert.equal(off.maxZoom, 0); assert.equal(off.maxShake, 0);
+});
+
+test('v9.5: a hard hit ball kicks up more grass flecks than a soft one; a slow ball none; slow frames halve them', () => {
+  assert.equal(grassProfile({ speed: 3 }).n, 0);
+  assert.equal(grassProfile({ speed: NaN }).n, 0);
+  const soft = grassProfile({ speed: 8 }), hard = grassProfile({ speed: 30 });
+  assert.ok(soft.n >= 2 && hard.n > soft.n && hard.n <= 6 && hard.lift > soft.lift);
+  assert.ok(grassProfile({ speed: 30, slowFrames: true }).n < hard.n);
 });

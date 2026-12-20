@@ -19,6 +19,7 @@ const MOMENTS = [
 ];
 (async () => {
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
+  const sheets = [];
   for (const time of (process.env.TIMES || 'day,night').split(',')) {
     const page = await browser.newPage({ viewport: { width: W, height: H } });
     page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
@@ -31,6 +32,9 @@ const MOMENTS = [
       c.start({ user: 'IND', opp: 'AUS', overs: 3, time, difficulty: 'medium', crowd: 'low', marker: 'off', pace: 'normal', motion: 'full', venue });
     }, [process.env.VENUE || 'london', time]);
     const rows = [];
+    // ball 1 opens on a top-down camera for its run-up (the frame showed a bare pitch), so let it pass and take every moment from later balls
+    await page.waitForFunction(() => window.__cricket.state === 'result', null, { timeout: 240000, polling: 'raf' });
+    await page.waitForFunction(() => ['runup', 'pick', 'aim'].includes(window.__cricket.state), null, { timeout: 120000, polling: 'raf' });
     for (const [name, state, wait, who] of MOMENTS) {
       // wait for the state to begin; for the second ball on, so each moment is a different delivery and nothing is cut short
       await page.waitForFunction((s) => window.__cricket.state === s, state, { timeout: 240000, polling: 'raf' });
@@ -64,15 +68,22 @@ const MOMENTS = [
       if (state === 'result' || name === 'fielding') await page.waitForFunction(() => ['runup', 'pick', 'aim', 'finished'].includes(window.__cricket.state), null, { timeout: 120000, polling: 'raf' });
       else if (name === 'contact') await page.waitForFunction(() => window.__cricket.state !== 'hit', null, { timeout: 60000, polling: 'raf' }).catch(() => {});
     }
-    await page.close(); // the game page keeps rendering and starved the sheet's screenshot (Unable to capture screenshot)
-    const sheet = await browser.newPage({ viewport: { width: 1100, height: 800 } });
-    const img = (r, k) => `<td><img width="${r.cw * k}" height="${r.ch * k}" style="image-rendering:pixelated" src="data:image/png;base64,${r.png}"></td>`;
-    await sheet.setContent(`<body style="margin:12px;background:#222;color:#eee;font:14px sans-serif"><h3>${time} · ${W}x${H} · Broadcast · real size, then 2x</h3><table>`
-      + rows.map((r) => `<tr><td>${r.key}<br>${r.tall} px tall</td>${img(r, 1)}${img(r, 2)}</tr>`).join('') + '</table></body>');
-    await sheet.waitForTimeout(300);
-    await sheet.screenshot({ path: path.join(out, `sheet-${time}.png`), fullPage: true });
+    await page.close();
+    sheets.push({ time, rows });
     console.log(time + '\n' + rows.map((r) => `  ${r.key}: ${r.tall} px`).join('\n'));
-    await sheet.close();
   }
   await browser.close();
+  // The sheets are drawn in a fresh browser without the software-GL flags: in the game's browser the screenshot failed at random ("Unable to capture screenshot", v9.3 and v9.5 runs).
+  const plain = await chromium.launch();
+  for (const { time, rows } of sheets) {
+    const img = (r, k) => `<td><img width="${r.cw * k}" height="${r.ch * k}" style="image-rendering:pixelated" src="data:image/png;base64,${r.png}"></td>`;
+    const html = `<body style="margin:12px;background:#222;color:#eee;font:14px sans-serif"><h3>${time} · ${W}x${H} · Broadcast · real size, then 2x</h3><table>`
+      + rows.map((r) => `<tr><td>${r.key}<br>${r.tall} px tall</td>${img(r, 1)}${img(r, 2)}</tr>`).join('') + '</table></body>';
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const sheet = await plain.newPage({ viewport: { width: 1100, height: 800 } });
+      try { await sheet.setContent(html); await sheet.waitForTimeout(300); await sheet.screenshot({ path: path.join(out, `sheet-${time}.png`), fullPage: true }); await sheet.close(); break; }
+      catch (e) { console.log(`sheet ${time} attempt ${attempt} failed: ${e.message.split('\n')[0]}`); await sheet.close().catch(() => {}); if (attempt === 3) throw e; }
+    }
+  }
+  await plain.close();
 })();

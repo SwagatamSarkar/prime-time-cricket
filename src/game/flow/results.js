@@ -1,9 +1,10 @@
 // Split out of main.js (v8.32): innings end, scorecard, match result, series and save import.
+import { bestStandText } from '../../match/partnership.js';
 import { S } from '../state.js';
 import { press } from './controls.js';
 import { applyTouch } from '../input/touchact.js';
 import { normalizeCamera } from '../../camera/broadcast.js';
-import { aimMarker, allFielders, ballMesh, batRowsHTML, blob, bowlRowsHTML, bowler, challengeNow, chartNames, dbg, endRun, envOutroSkip, fxr, hidePitchMap, holdLower, inSeries, innings, order, runners, showBanner, sound, stats, store, umpire, wearText } from '../context.js';
+import { aimMarker, allFielders, ballMesh, batRowsHTML, blob, bowlRowsHTML, bowler, challengeNow, chartNames, dbg, endRun, envOutroSkip, fxr, hidePitchMap, holdLower, inSeries, innings, order, runners, showBanner, sound, stand, stats, store, umpire, wearText } from '../context.js';
 import { dismissalText, oversFromBalls } from '../../match/stats.js';
 import { stopSim } from '../play/sim.js';
 import { beginRun, fadeThrough, saveRunLog, setState } from './session.js';
@@ -66,6 +67,7 @@ function snapshotInnings() {
     batRows, bowlRows, charts: S.chartBalls.slice(), overs: overTotals(innings.history, innings.ballsPerOver), maxOvers: innings.maxOvers, ...chartNames(),
     topScorer: top ? { name: S.battingRoster.players[top.idx].short, runs: top.runs, balls: top.balls } : null,
     bestBowler: bb ? { name: S.bowlingRoster.attack[bb.idx].short, wickets: bb.wickets, runs: bb.runs } : null,
+    bestStand: stand.best ? { runs: stand.best.runs, balls: stand.best.balls, pair: [...stand.best.pair] } : null, // v9.5
   };
 }
 export function endInnings() {
@@ -144,6 +146,7 @@ export function fillScorecard(log) {
   const tiles = [
     ['Top scorer', log.topScorer ? `${log.topScorer.name} ${log.topScorer.runs}` : '-'],
     ['Best bowler', log.bestBowler ? `${log.bestBowler.name} <span class="nw">${log.bestBowler.wickets}-${log.bestBowler.runs}</span>` : '-'],
+    ...(log.bestStand && !(dbg.v8off && dbg.v8off.partnership) ? [['Best stand', bestStandText(log.bestStand)]] : []),
     ['Fours', log.fours], ['Sixes', log.sixes], ['Extras', log.extras],
     ['Target', S.match.target || '-'],
   ];
@@ -212,6 +215,7 @@ function fillResult(res) {
   for (const inn of S.match.innings) {
     const l = inn.log;
     tiles.push([`${l.teamId} top scorer`, l.topScorer ? `${l.topScorer.name} ${l.topScorer.runs} (${l.topScorer.balls})` : '-']);
+    if (l.bestStand && !(dbg.v8off && dbg.v8off.partnership)) tiles.push([`${l.teamId} best stand`, bestStandText(l.bestStand)]);
     tiles.push([`Best bowler vs ${l.teamId}`, l.bestBowler ? `${l.bestBowler.name} ${l.bestBowler.wickets}-${l.bestBowler.runs}` : '-']);
   }
   if (S.match.supers.length) {
