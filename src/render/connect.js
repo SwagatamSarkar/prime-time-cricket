@@ -106,6 +106,14 @@ export function bounceProfile({ speed = 24, length = 4.5 } = {}) {
   };
 }
 
+// ---------------------------------------------------------------- grass flecks
+// v9.5: a hit ball landing on the outfield kicks up a few flecks of grass. speed: ground speed of the ball in m/s. None for a slow ball.
+export function grassProfile({ speed = 0, slowFrames = false } = {}) {
+  const sp = Number.isFinite(speed) ? speed : 0;
+  if (sp < 7) return { n: 0 };
+  return { n: Math.round(clamp(sp / 7, 2, 6) * (slowFrames ? 0.5 : 1)), lift: clamp(0.8 + sp / 20, 0.8, 2.4) };
+}
+
 // ---------------------------------------------------------------- wickets
 const WICKET = {
   bowled:         { hitStop: 0.09, slowScale: 0.40, slowDur: 0.35, shake: 0.16, shakeDur: 0.30, punch: 2.0, punchDur: 0.3,  flash: 0.70, particles: 18, dust: 6, shock: 1,   trail: 0,    color: '#ff9f80' },

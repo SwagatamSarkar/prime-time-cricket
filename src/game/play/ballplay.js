@@ -1,7 +1,7 @@
 // Split out of main.js (v8.32): ball physics, finishing a delivery and reactions.
 import { countBall } from '../../match/boundaryrate.js';
 import { HUD_LENGTH, PAD_Z, RED, allFielders, ball, batAssist, batSgn, bowlerAnim, byeRunning, chartsOff, coach, commentaryOn, dbg, drsOn, fx, fxOn, fxr, gfxOn, hatTrick, histOf, holdBall, innings, joinWhy, keeper, lastReact, latOf, markerOn, mood, nearStumps, order, renderScore, runners, say, shotMem, showBanner, showCard, showLower, showPitchMap, showTiming, simAfter, smooth01, sound, stand, standOff, stats, tipOf, trackPts, umpire } from '../context.js';
-import { bounceProfile, framesSlow, scaleProfile, wicketProfile } from '../../render/connect.js';
+import { bounceProfile, framesSlow, grassProfile, scaleProfile, wicketProfile } from '../../render/connect.js';
 import { S } from '../state.js';
 import { BALL_R, BAT_Z, CONTACT_HALF, CONTACT_Z, STUMP_HALF_WIDTH, STUMP_HEIGHT, WIDE_LINE, predictLanding, stepBall } from '../../ball/physics.js';
 import { pitchReport } from '../../ball/landing.js';
@@ -298,6 +298,7 @@ export function physicsStep(dt) {
     if (S.state === 'bowling' && ball.bounces === 1) S.trackBounce = [ball.x, Math.max(0.03, ball.y), ball.z];
     sound.bounce(Math.min(1, 0.35 + Math.abs(ball.vy) / 8));
     if (wasOnPitch && S.state === 'bowling') onPitchBounce();
+    else if (S.state === 'hit' && fxOn() && !(dbg.v8off && dbg.v8off.grassfx)) { const g = grassProfile({ speed: Math.hypot(ball.vx, ball.vz), slowFrames: framesSlow(S.frameMs) || S.tier === 'low' }); if (g.n > 0) fxr.grass(ball.x, ball.z, g.n, g.lift); } // v9.5: grass flecks off an outfield bounce
     if (ball.bounces === 1 && S.state === 'bowling') onFirstBounce();
   }
 

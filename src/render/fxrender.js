@@ -223,6 +223,15 @@ export function createFxRender(scene, { flashEl = null } = {}) {
         });
       }
     },
+    // v9.5: flecks of grass where a hit ball lands on the outfield (n small flecks, thrown up `lift` m/s)
+    grass(x, z, n, lift = 1.2) {
+      for (let i = 0; i < n; i++) {
+        sprite('soft', x + rand(-0.1, 0.1), 0.06, z + rand(-0.1, 0.1), {
+          color: i % 2 ? '#5d8c38' : '#7ba34a', s0: 0.05, s1: rand(0.12, 0.22), a0: 0.75, life: rand(0.25, 0.45),
+          vx: rand(-1.2, 1.2), vy: lift * rand(0.7, 1.3), vz: rand(-1.2, 1.2), additive: false, onTop: false,
+        });
+      }
+    },
     // Start a trail for the ball: seconds of history, a tint, and whether it also gets the bright streak.
     startTrail({ life = 0.3, color = '#ffe08a', width = 0.16, streak: withStreak = false } = {}) {
       this.clearTrail();

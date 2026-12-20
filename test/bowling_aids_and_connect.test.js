@@ -10,7 +10,7 @@ import {
 } from '../src/ball/landing.js';
 import {
   TIERS, TIER_T, LIMITS, connectTier, connectProfile, RELEASE_TIERS, releaseProfile, bounceProfile, wicketProfile,
-  scaleProfile, framesSlow, FxClock, SIX_NUDGE,
+  scaleProfile, framesSlow, FxClock, SIX_NUDGE, grassProfile,
 } from '../src/render/connect.js';
 
 const seeded = (seed) => () => {
@@ -389,4 +389,12 @@ test('v9.5: the six nudge moves the camera briefly, leaves game time alone, and 
   assert.ok(on.maxZoom > 1 && on.maxZoom <= 1.2 && on.maxShake > 0 && on.maxShake < 0.05);
   assert.ok(Math.abs(on.game - 0.4) < 1e-9, 'game time runs at full speed');
   assert.equal(off.maxZoom, 0); assert.equal(off.maxShake, 0);
+});
+
+test('v9.5: a hard hit ball kicks up more grass flecks than a soft one; a slow ball none; slow frames halve them', () => {
+  assert.equal(grassProfile({ speed: 3 }).n, 0);
+  assert.equal(grassProfile({ speed: NaN }).n, 0);
+  const soft = grassProfile({ speed: 8 }), hard = grassProfile({ speed: 30 });
+  assert.ok(soft.n >= 2 && hard.n > soft.n && hard.n <= 6 && hard.lift > soft.lift);
+  assert.ok(grassProfile({ speed: 30, slowFrames: true }).n < hard.n);
 });
