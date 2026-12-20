@@ -13,3 +13,15 @@ export const ballGlow = (a, b, t = 0) => {
   const ga = BALL_GLOW[a] ?? 0, gb = BALL_GLOW[b] ?? ga;
   return ga + (gb - ga) * clamp(t, 0, 1);
 };
+
+// v9.5: the ball's colour follows the light. A white ball at dusk and night (as in T20 and one-day cricket under lights, with a dark green seam), red by day.
+// With the Whites kit on it stays red, as in a Test. `white` is 0 (red) to 1 (white); it blends with the time of day while the light fades.
+export const BALL_WHITE = { day: 0, dusk: 1, night: 1 };
+export const ballWhite = (a, b, t = 0, whites = false) => {
+  if (whites) return 0;
+  const wa = BALL_WHITE[a] ?? 0, wb = BALL_WHITE[b] ?? wa;
+  return wa + (wb - wa) * clamp(t, 0, 1);
+};
+export const BALL_RED = 0xc41e1e, BALL_WHITE_BODY = 0xf2f0e8, SEAM_CREAM = 0xf2e6d0, SEAM_GREEN = 0x2a5a34;
+// The glow on a white ball is softer: it is already bright, and a full glow would wash out the seam.
+export const glowFor = (glow, white) => glow * (1 - 0.65 * clamp(white, 0, 1));
