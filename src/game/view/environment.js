@@ -1,6 +1,8 @@
 // Split out of main.js (v8.32): quality tier, lighting, time of day, crowd and stump animation.
 import { applySway } from './sway.js';
-import { ENV_K, applyCrowdDetail, camera, dbg, fade, gpuInfo, hemi, innings, mood, post, rim, shadowFocus, simNow, sound, stumpSets, sun, sunDir, tmpDir, visualCam } from '../context.js';
+import { ballGlow } from '../../ball/balllook.js';
+import { updateFloodShadows } from './floodshadows.js';
+import { ENV_K, applyCrowdDetail, ballMesh, camera, dbg, fade, gpuInfo, hemi, innings, mood, post, rim, shadowFocus, simNow, sound, stumpSets, sun, sunDir, tmpDir, visualCam } from '../context.js';
 import { S } from '../state.js';
 import { RIM, drawStripes, flatLook, scene, skylineFor } from './ground.js';
 import { venueById } from '../../stadium/venues.js';
@@ -15,7 +17,7 @@ import { makeSkyEnv } from '../../render/post.js';
 import { blendTimes, canFade, fadeAt, mixHex, normalizeFade } from '../../weather/daynight.js';
 
 // One place that draws a frame: through the post chain when it is on, straight to the canvas otherwise.
-export function drawScene() { const undo = applySway(camera, simNow(), visualCam() === 'broadcast' && S.cfg.motion !== 'reduced' && !dbg.noRender); if (post.on) post.render(); else S.renderer.render(scene, camera); undo(); } // v8.28: a tiny Broadcast sway, undone after the draw
+export function drawScene() { updateFloodShadows(); const undo = applySway(camera, simNow(), visualCam() === 'broadcast' && S.cfg.motion !== 'reduced' && !dbg.noRender); if (post.on) post.render(); else S.renderer.render(scene, camera); undo(); } // v8.28: a tiny Broadcast sway, undone after the draw
 export function menuReduced(now) {
   if (now - S.menuRedAt > 1000) {
     S.menuRedAt = now;
@@ -105,6 +107,7 @@ export function applyTimeMix(a, b, t) {
   const ra = RIM[a] || RIM.day, rb = RIM[b] || RIM.day;
   rim.color.set(mix ? mixHex(ra[0], rb[0], t) : ra[0]); rim.intensity = mix ? ra[1] + (rb[1] - ra[1]) * t : ra[1];
   post.setLook(a, mix ? b : a, mix ? t : 0);
+  ballMesh.material.emissive.setHex(0xd02818); ballMesh.material.emissiveIntensity = dbg.v8off && dbg.v8off.balllook ? 0 : ballGlow(a, b, mix ? t : 0); // v9.5: a ball that stays easy to follow at dusk and night
 }
 export function applyTime(name) { fade.on = false; applyTimeMix(name, name, 0); }
 export function startFade() {

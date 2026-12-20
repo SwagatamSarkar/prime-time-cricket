@@ -263,7 +263,7 @@ export const ballMesh = new THREE.Mesh(
   new THREE.MeshStandardMaterial({ color: 0xc41e1e, roughness: 0.5 })
 );
 ballMesh.castShadow = true;
-const seam = new THREE.Mesh(new THREE.TorusGeometry(BALL_R * 1.25, 0.004, 4, 20), new THREE.MeshBasicMaterial({ color: 0xf2e6d0 }));
+const seam = new THREE.Mesh(new THREE.TorusGeometry(BALL_R * 1.25, 0.006, 4, 20), new THREE.MeshBasicMaterial({ color: 0xf2e6d0 }));
 ballMesh.add(seam);
 scene.add(ballMesh);
 // v8.19: a ball that is caught or kept goes into the hands and stays there. The sim ball stops where it was taken, so it

@@ -779,6 +779,7 @@ export function createStadium(scene, { boundary = 62, sun, hemi, seed = 7, shape
 
   return {
     root, update, setTime, setWeather, setCrowdColors, setScreen, flashScreen, celebrate, excite, wave,
+    get floodTowers() { return floods.map((f) => ({ x: f.position.x, z: f.position.z, H: f.position.y })); }, // v9.5: where the floodlight towers stand (for the extra night shadows)
     get mode() { return mode; }, get weather() { return weatherId; }, get spectators() { return NS; }, uniforms: U,
     setConfettiPalette(p) { palette = p; },
     dispose() {
