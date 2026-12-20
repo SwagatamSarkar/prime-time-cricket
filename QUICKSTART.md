@@ -1,4 +1,4 @@
-# Prime Time Cricket: Quick Start (v9.4.0)
+# Prime Time Cricket: Quick Start (v9.5.0)
 
 Live build (GitHub Pages, from `main`): https://swagatamsarkar.github.io/prime-time-cricket/
 Two-tier grounds: London and Kolkata by hand (`PROFILES`), other large and huge roofed grounds derived (`derivedProfile`), both in `src/stadium/groundprofile.js`; shots with `VENUE=kolkata TIMES=day,night node tools/lookshots.cjs <outdir>` (needs `npx vite preview --port 5199`).
@@ -76,6 +76,7 @@ A match for a script: `__cricket.start({...})`, then wait until `__cricket.match
 - The intro opens with a flyover of the ground's landmark (any tap or key skips it; none under Reduced motion). `V8OFF=flyover` turns it off, `V8OFF=introhold` removes the 2 s pause before the first run-up.
 - Look switches (add to the address): `?oldplayers` (players before v8.29), `?toon` (outline trial), `?flat` and `?plain` (plainer scenery, no moving life).
 - Contact sheet at real Broadcast size (v9.3): `node tools/playersheet.cjs <dir>` (`TIMES=day,night`, `TOON=1`; every figure at 1:1 and 2x for run-up, release, contact, fielding, aftermath).
+- v9.5 frame tools (each needs the preview server; one at a time): `OUT=dir node tools/impactshots.cjs` (the first six, nudge off, on and Reduced motion), `OUT=dir node tools/nightshots.cjs` (extra floodlit shadows with and without, `TIMES=night,dusk`), `OUT=dir node tools/whitesshots.cjs` (Whites kit against plain, `PAIRS=CAN:UAE`, `KITS=whites`, `TIMES`, `CAMS`). `V8OFF` switches added in v9.5: `sixnudge`, `soundfeel`, `balllook`, `floodshadows`, `grassfx`.
 - Over start on a phone (v9.3): `SIDE=bat|bowl OUT=dir node tools/overstart.cjs` (lists every card covering the pitch at each over start, with screenshots).
 - Pull requests run tests, build, smoke, determinism, `tools/fingerprints.cjs` and `tools/mobile.cjs` (v9.3); balance is a warning only.
 - Player sheet: `node tools/playercompare.cjs <dir>` (each figure at real Broadcast size, with and without the outline).

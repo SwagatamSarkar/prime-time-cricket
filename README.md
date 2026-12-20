@@ -1,8 +1,8 @@
-# Prime Time Cricket v9.4.0
+# Prime Time Cricket v9.5.0
 
 **Play it now:** https://swagatamsarkar.github.io/prime-time-cricket/ (keyboard, an Xbox controller in Edge, or Casual touch controls on a phone held sideways: tap to swing, swipe to aim)
 
-**v9.4 "Tuning" is out:** the AI is harder and more realistic. Medium AI batters now score at a believable rate (they were far too weak against spin), pace bowlers hold a good length more often, and Hard is a real step up. v9.3 added a one-line phone scoreboard and pull-request checks (sim fingerprints, emulated-iPhone pass). The player and presentation polish list (impact feel, secondary motion, screen finish, Whites kit, cutscenes) is scheduled for v9.5 in `PROJECT_STATE.md`.
+**v9.5 "Polish" (in a pull request):** a firmer feel and a better night. Reduced motion now turns hit-stop, slow motion, shake and punch fully off; sixes get a gentle camera nudge; the keeper and catches have a glove thump and sixes a crowd swell; night matches get several fainter floodlight shadows per player on desktop; the ball is white under the lights and red by day; grass flies off outfield bounces; the result card shows the best stand; and a **Whites kit** option puts both sides in cream with team-colour trim. **v9.4 "Tuning"** made the AI harder and more realistic. Medium AI batters now score at a believable rate (they were far too weak against spin), pace bowlers hold a good length more often, and Hard is a real step up. v9.3 added a one-line phone scoreboard and pull-request checks (sim fingerprints, emulated-iPhone pass). Secondary motion, screen finish, skyline depth and cutscene upgrades are scheduled for v9.6 in `PROJECT_STATE.md`.
 
 **T20-style cricket in your browser, presented like a TV broadcast.** A stylized 3D arcade game (Three.js + Vite) with a full match against an AI that learns how you score. Nothing to install, no account, nothing sent anywhere. All players are fictional.
 
