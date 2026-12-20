@@ -118,12 +118,17 @@ const WICKET = {
 export const wicketProfile = (how) => ({ ...lim(WICKET[how] || WICKET.caught), how: WICKET[how] ? how : 'caught' });
 
 // ---------------------------------------------------------------- reduce motion and slow frames
-// Halves shake, punch and flash for reduce-motion, and again when frames are running slow.
+// v9.5: Reduced motion switches hit-stop, slow motion, shake and FOV punch off (the flash is only halved); slow frames halve shake, punch and flash and trim particles.
 export function scaleProfile(p, { reduceMotion = false, slowFrames = false } = {}) {
   const k = (reduceMotion ? 0.5 : 1) * (slowFrames ? 0.5 : 1);
   if (k === 1) return p;
-  return { ...p, shake: p.shake * k, punch: p.punch * k, flash: p.flash * k, particles: Math.round(p.particles * (slowFrames ? 0.5 : 1)), dust: Math.round(p.dust * (slowFrames ? 0.5 : 1)) };
+  const q = { ...p, shake: p.shake * k, punch: p.punch * k, flash: p.flash * k, particles: Math.round(p.particles * (slowFrames ? 0.5 : 1)), dust: Math.round(p.dust * (slowFrames ? 0.5 : 1)) };
+  if (reduceMotion) { q.hitStop = 0; q.slowScale = 1; q.slowDur = 0; q.shake = 0; q.punch = 0; }
+  return q;
 }
+
+// v9.5: a small camera nudge on a six at the moment of contact (fours get none; Sego, 2026-12-20). View only: no hit-stop or slow motion, so game time is untouched.
+export const SIX_NUDGE = { hitStop: 0, slowScale: 1, slowDur: 0, shake: 0.04, shakeDur: 0.16, punch: 1.2, punchDur: 0.2, flash: 0, particles: 0, dust: 0 };
 
 // Frame-time average -> are frames slow? (used to halve effects). ms: smoothed frame time.
 export const framesSlow = (ms) => Number.isFinite(ms) && ms > 22;
