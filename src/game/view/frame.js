@@ -8,6 +8,7 @@ import { $, hud } from '../hud/hud.js';
 import { displayKmh } from '../../bowling/bowling.js';
 import { fxTrigger, physicsStep, stepDiveSlide } from '../play/ballplay.js';
 import { setTurnEase } from '../../players/animation.js';
+import { setSecondaryMotion } from '../../players/humanoid.js';
 import { autoPlay, stepSim } from '../play/sim.js';
 import { startSwing } from '../play/batting.js';
 import { stepCover, stepRun, updateRunners } from '../play/fieldingstep.js';
@@ -76,6 +77,7 @@ export function stepBowler(dt) {
     S.releaseT += dt;
   }
   setTurnEase(!(dbg.v8off && dbg.v8off.turnease));
+  setSecondaryMotion(S.cfg.motion !== 'reduced' && !(dbg.v8off && dbg.v8off.secondary)); // v9.6
   const bp = window.__cricket.bowlerPose; // debugging aid: freeze the bowler at { state, p, tAfter }
   if (S.state === 'menu' || S.state === 'toss') bowler.position.set(0, -60, 0); // bowler is off stage while choosing teams
   else if (bp) bowler.position.lerpVectors(bowlerStart, BOWLER_RELEASE, bowlerAnim.rootP(bp.p ?? 1, S.bowlerKind));

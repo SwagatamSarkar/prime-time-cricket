@@ -7,6 +7,16 @@ import { stubbleColor } from './looks.js';
 let characterDetail = true;
 const rigDetail = new Set();
 export function setCharacterDetail(on) { characterDetail = !!on; for (const f of rigDetail) f(characterDetail); }
+// v9.6 secondary motion: every figure gets a light spring layer (torso lag and overshoot, a head nod, a shirt hem that trails and flutters).
+// View only: hands and feet stay exactly on their targets, so the bat, the catch points and the sim never change. Off with Reduced motion or V8OFF=secondary.
+let secondaryOn = true;
+export function setSecondaryMotion(on) { secondaryOn = !!on; }
+/** One damped spring step (semi-implicit Euler, split so a long frame stays stable). `s` is { x, v }; it chases `target`. */
+function spring(s, target, dt, w, z) {
+  const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
+  for (let i = 0; i < n; i++) { s.v += (w * w * (target - s.x) - 2 * z * w * s.v) * h; s.x += s.v * h; }
+}
+const clampAbs = (x, m) => Math.max(-m, Math.min(m, x));
 
 // Articulated low-poly human. Torso/head are a normal hierarchy; arms and legs are
 // solved each frame with two-bone IK so hands can grip a bat and feet can stay planted.
@@ -603,18 +613,48 @@ export function createHumanoid(scene, {
     eyes.scale.y = faceCur.sy;
   }
 
+  // ---- v9.6 secondary motion state (see setSecondaryMotion)
+  const sec = { p: { x: 0, v: 0 }, y: { x: 0, v: 0 }, r: { x: 0, v: 0 }, hy: { x: 0.88, v: 0 }, hx: { x: 0, v: 0 }, hz: { x: 0, v: 0 }, hr: { x: 0, v: 0 }, ready: false, lp: 0, ly: 0, lr: 0, lhy: 0.88, rx: 0, rz: 0 };
+  let secExtra = { p: 0, y: 0, r: 0, nod: 0 };
+  function secondaryStep(pose, dt) {
+    const tp = finite(pose.pitch), ty = finite(pose.yaw), tr = finite(pose.roll), thy = finite(pose.hipsY, 0.88);
+    const rx = root.position.x, rz = root.position.z;
+    // a cut in the pose (a new mode, a figure placed by the game) restarts the springs from rest instead of swinging
+    const jump = !sec.ready || dt <= 0 || Math.abs(tp - sec.lp) > 0.9 || Math.abs(ty - sec.ly) > 0.9 || Math.abs(tr - sec.lr) > 0.9 || Math.abs(thy - sec.lhy) > 0.35 || Math.hypot(rx - sec.rx, rz - sec.rz) > 0.5;
+    if (jump) {
+      sec.p.x = tp; sec.y.x = ty; sec.r.x = tr; sec.hy.x = thy;
+      for (const k of ['p', 'y', 'r', 'hy', 'hx', 'hz', 'hr']) sec[k].v = 0;
+      sec.hx.x = sec.hz.x = sec.hr.x = 0; sec.ready = true;
+      secExtra = { p: 0, y: 0, r: 0, nod: 0 };
+    } else {
+      spring(sec.p, tp, dt, 17, 0.38); spring(sec.y, ty, dt, 17, 0.38); spring(sec.r, tr, dt, 17, 0.38); spring(sec.hy, thy, dt, 20, 0.35);
+      // the body follows its own pose a beat late and swings a little past where it stops; the extra is small and capped
+      secExtra.p = clampAbs(0.42 * (sec.p.x - tp), 0.13); secExtra.y = clampAbs(0.42 * (sec.y.x - ty), 0.16); secExtra.r = clampAbs(0.42 * (sec.r.x - tr), 0.1);
+      secExtra.nod = clampAbs(-0.7 * (sec.hy.x - thy), 0.1); // the head stays up a moment when the hips drop, then settles
+      // the hem trails the way the figure moves (local frame) and flutters back; yaw swirl comes from the torso turning
+      const c = Math.cos(root.rotation.y), sn = Math.sin(root.rotation.y), dx = (rx - sec.rx) / dt, dz = (rz - sec.rz) / dt;
+      const vxl = dx * c - dz * sn, vzl = dx * sn + dz * c;
+      spring(sec.hx, clampAbs(vzl * 0.05, 0.34), dt, 15, 0.28); spring(sec.hz, clampAbs(-vxl * 0.05, 0.3), dt, 15, 0.28); spring(sec.hr, clampAbs((sec.y.x - ty) * 0.9, 0.25), dt, 14, 0.3);
+    }
+    sec.lp = tp; sec.ly = ty; sec.lr = tr; sec.lhy = thy; sec.rx = rx; sec.rz = rz;
+  }
+
   function update(pose) {
     faceStep(Number.isFinite(pose.dt) && pose.dt > 0 ? Math.min(pose.dt, 0.1) : 1 / 60);
     // Every pose value is checked: a single NaN would otherwise stick in the rig and make a body part vanish.
     hips.position.set(finite(pose.hipsX), finite(pose.hipsY, 0.88), finite(pose.hipsZ));
-    torso.rotation.set(finite(pose.pitch), finite(pose.yaw), finite(pose.roll));
+    const secDt = Number.isFinite(pose.dt) ? Math.min(pose.dt, 0.05) : 1 / 60;
+    if (secondaryOn) secondaryStep(pose, secDt); else { sec.ready = false; secExtra = { p: 0, y: 0, r: 0, nod: 0 }; sec.hx.x = sec.hz.x = sec.hr.x = 0; }
+    torso.rotation.set(finite(pose.pitch) + secExtra.p, finite(pose.yaw) + secExtra.y, finite(pose.roll) + secExtra.r);
+    hem.rotation.set(sec.hx.x, sec.hr.x, sec.hz.x);
+    hem.position.set(sec.hz.x * 0.12, 0.14, -sec.hx.x * 0.12); // pivot is the hem's centre, so shift it too: it visibly trails
     root.updateMatrixWorld(true);
 
     let look = null;
     if (pose.lookAt) look = headLookAngles(torso.worldToLocal(tmp.P.copy(pose.lookAt)), head.position.y);
     // smooth the head so it tracks rather than snaps
     ({ yaw: headYaw, pitch: headPitch } = stepHead({ yaw: headYaw, pitch: headPitch }, look, pose.dt));
-    head.rotation.set(headPitch, headYaw, 0);
+    head.rotation.set(headPitch + secExtra.nod, headYaw, 0);
     root.updateMatrixWorld(true);
 
     solveArm('R', pose.handR ? root.localToWorld(wp.handR.copy(pose.handR)) : null);
