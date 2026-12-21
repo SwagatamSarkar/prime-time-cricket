@@ -19,7 +19,9 @@ import { makeSkyEnv } from '../../render/post.js';
 import { blendTimes, canFade, fadeAt, mixHex, normalizeFade } from '../../weather/daynight.js';
 
 // One place that draws a frame: through the post chain when it is on, straight to the canvas otherwise.
-export function drawScene() { updateFloodShadows(); const undo = applySway(camera, simNow(), visualCam() === 'broadcast' && S.cfg.motion !== 'reduced' && !dbg.noRender); if (post.on) post.render(); else S.renderer.render(scene, camera); undo(); } // v8.28: a tiny Broadcast sway, undone after the draw
+// v9.6 screen finish: High tier on a desktop only. V8OFF=screenfinish drops all of it; V8OFF=dof keeps the split-tone and drops the depth of field.
+const finishWanted = () => S.tier === 'high' && !gpuInfo.mobile && !flatLook && post.on && !(dbg.v8off && dbg.v8off.screenfinish);
+export function drawScene() { post.setFinish(finishWanted(), S.camMode === 'broadcast' && !(dbg.v8off && dbg.v8off.dof), visualCam() === 'broadcast'); updateFloodShadows(); const undo = applySway(camera, simNow(), visualCam() === 'broadcast' && S.cfg.motion !== 'reduced' && !dbg.noRender); if (post.on) post.render(); else S.renderer.render(scene, camera); undo(); } // v8.28: a tiny Broadcast sway, undone after the draw
 export function menuReduced(now) {
   if (now - S.menuRedAt > 1000) {
     S.menuRedAt = now;
