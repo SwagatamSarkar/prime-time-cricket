@@ -1,13 +1,14 @@
 // Split out of main.js (v8.32): starting a match, setting the two sides and settings.
 import { newTally } from '../../match/boundaryrate.js';
 import { S } from '../state.js';
-import { SPOT_FAR, SPOT_NEAR, WICKETS, aiCaptain, allFielders, batters, bowlerAnim, dbg, fielders, innings, keeper, learnOn, lefty, ppNow, ppOff, recorder, shotMem } from '../context.js';
+import { nonStrikerX } from '../../match/nonside.js';
+import { BOWLER_RELEASE, NON_SIDE_X, SPOT_FAR, SPOT_NEAR, WICKETS, aiCaptain, allFielders, batters, bowlerAnim, dbg, fielders, innings, keeper, learnOn, lefty, ppNow, ppOff, recorder, shotMem } from '../context.js';
 import { autoPreset, fieldSetting } from '../../fielding/fielding.js';
 import { tuneField } from '../../fielding/fieldplan.js';
 import { mirrorField } from '../../players/hand.js';
 import { DIFFICULTIES, Match, adaptField, difficultyOf } from '../../match/match.js';
 import { enforceCircle } from '../../match/powerplay.js';
-import { bowlerProfile, flagDataURL, kitFor, makeRoster, patternFor, sponsorFor, teamById } from '../../players/teams.js';
+import { bowlerProfile, flagDataURL, makeRoster, patternFor, sponsorFor, teamById } from '../../players/teams.js';
 import { keeperStance, keeperZ, pullInSlip } from '../../fielding/keeping.js';
 import { BAT_Z, STANCE_X } from '../../ball/physics.js';
 import { lookFor } from '../../players/looks.js';
@@ -24,6 +25,7 @@ import { normalizeGfx } from '../../hud/gfx.js';
 import { normalizeCommentary } from '../../audio/commentary.js';
 import { normalizeWear, wearRate } from '../../ball/wear.js';
 import { normalizeWhites, whitesKit } from '../../players/whites.js';
+import { clearOf, kitColours, normalizeKit } from '../../players/kits.js';
 import { normalizeWeather } from '../../weather/weather.js';
 import { conditionMuls } from '../../ball/conditions.js';
 import { updateWear } from '../play/delivery.js';
@@ -89,7 +91,13 @@ export function placeRoles() {
   S.strikerRig.setStance(SPOT_NEAR.x, SPOT_NEAR.z);
   S.strikerRig.reset('stance');
   S.nonRig.reset('rest');
+  // v9.6: the non-striker stands on the other side of the stumps from the bowler's release (a left-armer over the wicket and a right-armer round it
+  // used to put both on the same side). He keeps his current x if he is already at that end and the frame step slides him across; V8OFF=nonside restores the fixed spot.
+  const here = S.nonRig.root.visible && Math.abs(S.nonRig.root.position.z - SPOT_FAR.z) < 0.5 ? S.nonRig.root.position.x : null;
+  SPOT_FAR.x = dbg.v8off && dbg.v8off.nonside ? -NON_SIDE_X : nonStrikerX(BOWLER_RELEASE.x, NON_SIDE_X);
+  dbg.nonSide = { releaseX: BOWLER_RELEASE.x, spotX: SPOT_FAR.x }; // debugging aid: tools check the two are on opposite sides
   S.nonRig.root.position.copy(SPOT_FAR);
+  if (here !== null && !(dbg.v8off && dbg.v8off.nonside)) S.nonRig.root.position.x = here;
   S.nonRig.root.rotation.y = 0;
   S.nonRig.root.visible = !!S.curNon;
 }
@@ -104,16 +112,19 @@ export function setupSides() {
 
   const whites = normalizeWhites(S.cfg.whites) === 'on';
   const wb = whites ? whitesKit(S.battingTeam) : null, wf = whites ? whitesKit(S.fieldingTeam, wb.trim) : null; // v9.5: the fielding side steers clear of the batting side's trim
-  for (const b of batters) b.setKit(wb ? { ...wb, sponsor: sponsorFor(S.battingTeam.id) } : { shirt: S.battingTeam.primary, helmet: S.battingTeam.secondary, trim: S.battingTeam.secondary, numColor: S.battingTeam.secondary, sponsor: sponsorFor(S.battingTeam.id), pattern: patternFor(S.battingTeam.id) });
-  const fk = kitFor(S.fieldingTeam, S.battingTeam);
-  const fkit = wf ? { ...wf, sponsor: sponsorFor(S.fieldingTeam.id) } : { shirt: fk.shirt, trim: S.fieldingTeam.secondary, numColor: S.fieldingTeam.secondary, sponsor: sponsorFor(S.fieldingTeam.id), pattern: patternFor(S.fieldingTeam.id) };
+  const kitOf = (id) => normalizeKit(id === S.cfg.user ? S.cfg.kit : id === S.cfg.opp ? S.cfg.kitOpp : 'home'); // the chosen kit for whichever team this is
+  const bkc = kitColours(S.battingTeam, kitOf(S.battingTeam.id));
+  const fkChoice = clearOf(S.fieldingTeam, kitOf(S.fieldingTeam.id), bkc.shirt); // fielders never share a shirt colour with the batters
+  const fkc = kitColours(S.fieldingTeam, fkChoice);
+  for (const b of batters) b.setKit(wb ? { ...wb, sponsor: sponsorFor(S.battingTeam.id) } : { ...bkc, sponsor: sponsorFor(S.battingTeam.id), pattern: patternFor(S.battingTeam.id) });
+  const fkit = wf ? { ...wf, sponsor: sponsorFor(S.fieldingTeam.id) } : { shirt: fkc.shirt, trim: fkc.trim, numColor: fkc.numColor, sponsor: sponsorFor(S.fieldingTeam.id), pattern: patternFor(S.fieldingTeam.id) };
   bowlerAnim.setKit(fkit);
   const squad = S.bowlingRoster.players;
   const wk = squad.find((p) => p.role === 'keeper') || squad[10];
   const others = squad.filter((p) => p !== wk);
   fielders.forEach((f, i) => { const nm = others[i % others.length].name; f.anim.setKit({ ...fkit, ...lookFor(nm) }); f.anim.setTraits(traitsFor(nm)); });
   keeper.anim.setTraits(traitsFor(wk.name));
-  keeper.anim.setKit({ ...fkit, helmet: wf ? wf.helmet : S.fieldingTeam.secondary, ...lookFor(wk.name) });
+  keeper.anim.setKit({ ...fkit, helmet: wf ? wf.helmet : fkc.helmet, ...lookFor(wk.name) });
   document.documentElement.style.setProperty('--team', vivid(S.battingTeam));
 
   // Against the user the AI fields at the difficulty's skill; the user's own fielders are unchanged.
@@ -143,7 +154,7 @@ export function newMatch(c) {
   S.practiceOn = false;
   S.challenge = null; S.challengeResult = null;
   hideNets();
-  S.cfg = { ...c, difficulty: DIFFICULTIES[c.difficulty] ? c.difficulty : 'medium', pace: normalizePace(c.pace), drs: normalizeDrs(c.drs), gfx: normalizeGfx(c.gfx), commentary: normalizeCommentary(c.commentary), wear: normalizeWear(c.wear), whites: normalizeWhites(c.whites) };
+  S.cfg = { ...c, difficulty: DIFFICULTIES[c.difficulty] ? c.difficulty : 'medium', pace: normalizePace(c.pace), drs: normalizeDrs(c.drs), gfx: normalizeGfx(c.gfx), commentary: normalizeCommentary(c.commentary), wear: normalizeWear(c.wear), whites: normalizeWhites(c.whites), kit: normalizeKit(c.kit), kitOpp: normalizeKit(c.kitOpp) };
   loadVenue(resolveVenue(normalizeVenue(c.venue), () => 0)); // beginRun already made it concrete
   { const vv = venueById(resolveVenue(normalizeVenue(c.venue), () => 0)); S.cfg.weather = normalizeWeather(c.weather, vv ? vv.weather : ['clear']); S.condMul = conditionMuls(vv, S.cfg.weather); S.wearRateNow = wearRate(vv, S.cfg.weather); S.wearBalls = 0; updateWear(); S.stadium.setWeather(S.cfg.weather); }
   S.stance = 'balanced';

@@ -38,15 +38,17 @@ export function cityLayout(style, heroAngles = []) {
   return out;
 }
 
+// v9.6: every lit window is warm (tungsten amber, soft yellow, warm white) with a little variety between rooms; the glass towers' lit floors used to be a cool blue-white
+const WARM = ['#ffd08a', '#ffc470', '#ffe0a8', '#ffe9c4', '#ffb866'];
 /** One window tile (4 bays x 6 floors) drawn in the city's manner: the day wall, or the lit windows for the night. */
 export function drawFacade(g, style, lit, PX = 32) {
   g.fillStyle = lit ? '#000' : '#f4f1ea'; g.fillRect(0, 0, 4 * PX, 6 * PX);
   for (let f = 0; f < 6; f++) for (let b = 0; b < 4; b++) {
     const x = b * PX, y = f * PX, on = R(f * 13 + b * 7 + 3) > 0.4;
     if (lit && !on) continue;
-    const pane = lit ? '#ffd08a' : style === 'glass' ? (on ? '#a8c4dc' : '#7f9cb8') : '#3c4652';
+    const pane = lit ? WARM[Math.floor(R(f * 31 + b * 11 + 9) * WARM.length)] : style === 'glass' ? (on ? '#a8c4dc' : '#7f9cb8') : '#3c4652';
     const rect = (dx, dy, w, h, c = pane) => { g.fillStyle = c; g.fillRect(x + dx, y + dy, w, h); };
-    if (style === 'glass') { if (lit) rect(3, 11, PX - 6, 9, '#bfe0ff'); else rect(1, 2, PX - 2, PX - 4); continue; } // curtain wall; thin lit floors at night
+    if (style === 'glass') { if (lit) rect(3, 11, PX - 6, 9, WARM[Math.floor(R(f * 17 + b * 5 + 2) * 3)]); else rect(1, 2, PX - 2, PX - 4); continue; } // curtain wall; thin lit floors at night
     if (style === 'waterfront') { rect(2, 7, PX - 4, PX - 16); if (!lit) rect(0, PX - 7, PX, 4, '#c4c0b8'); continue; } // balconies
     if (style === 'british') { if (!lit) rect(8, 5, 16, 22, '#ffffff'); rect(10, 7, 12, 18); if (!lit) rect(10, 15, 12, 2, '#ffffff'); continue; } // sash windows
     if (style === 'oldcity') { // pointed arches in a pale frame

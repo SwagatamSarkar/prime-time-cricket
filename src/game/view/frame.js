@@ -1,13 +1,14 @@
 // Split out of main.js (v8.32): the per-frame steps the loop calls.
 import { S } from '../state.js';
 import { beginOverBreak, endOverBreak, endReady, goReady } from '../flow/matchflow.js';
-import { ADVANCE, BOWLER_RELEASE, PHYS_DT, READY_AUTO, SPOT_NEAR, SWING_TIME, allFielders, ball, ballMesh, ballVec, batterLook, blob, bowler, bowlerAnim, bowlerStart, centreLook, challengeNow, dbg, farLook, fxr, innings, keeper, resultTimeNow, runners, showBanner, smooth01, sound, tickBanner, umpire } from '../context.js';
+import { ADVANCE, BOWLER_RELEASE, PHYS_DT, READY_AUTO, SPOT_FAR, SPOT_NEAR, SWING_TIME, allFielders, ball, ballMesh, ballVec, batterLook, blob, bowler, bowlerAnim, bowlerStart, centreLook, challengeNow, dbg, farLook, fxr, innings, keeper, resultTimeNow, runners, showBanner, smooth01, sound, tickBanner, umpire } from '../context.js';
 import { BAT_Z, stepBall } from '../../ball/physics.js';
 import { liveState, setState } from '../flow/session.js';
 import { $, hud } from '../hud/hud.js';
 import { displayKmh } from '../../bowling/bowling.js';
 import { fxTrigger, physicsStep, stepDiveSlide } from '../play/ballplay.js';
 import { setTurnEase } from '../../players/animation.js';
+import { setSecondaryMotion } from '../../players/humanoid.js';
 import { autoPlay, stepSim } from '../play/sim.js';
 import { startSwing } from '../play/batting.js';
 import { stepCover, stepRun, updateRunners } from '../play/fieldingstep.js';
@@ -64,7 +65,7 @@ export function stepBowler(dt) {
       blob.visible = true;
       hud.delivery.textContent = `${displayKmh(S.ballSpeed)} km/h`;
       hud.delivery.classList.add('show');
-      if (S.noBallNow) { showBanner('NO BALL!', '#ffd23f', 'free hit next ball'); }
+      if (S.noBallNow) { showBanner('NO BALL!', '#ffd23f', 'free hit next ball', true); }
       if (S.relFx) { // v6.1: your release lands here, when the ball leaves the hand
         const pf = fxTrigger(S.relFx, ball.x, ball.y, ball.z, { speed: 0.6 });
         if (!dbg.noRender) sound.releaseSnap(S.relFx.sound);
@@ -76,6 +77,7 @@ export function stepBowler(dt) {
     S.releaseT += dt;
   }
   setTurnEase(!(dbg.v8off && dbg.v8off.turnease));
+  setSecondaryMotion(S.cfg.motion !== 'reduced' && !(dbg.v8off && dbg.v8off.secondary)); // v9.6
   const bp = window.__cricket.bowlerPose; // debugging aid: freeze the bowler at { state, p, tAfter }
   if (S.state === 'menu' || S.state === 'toss') bowler.position.set(0, -60, 0); // bowler is off stage while choosing teams
   else if (bp) bowler.position.lerpVectors(bowlerStart, BOWLER_RELEASE, bowlerAnim.rootP(bp.p ?? 1, S.bowlerKind));
@@ -101,6 +103,7 @@ export function stepActors(dt) {
     ball: inPlay ? ballVec : null,
     look: celebrating ? centreLook : (S.strikerRig.root.position.z > 0 ? farLook : batterLook),
   });
+  if (!runners.active && S.nonRig.root.visible && Math.abs(S.nonRig.root.position.z - SPOT_FAR.z) < 0.05) S.nonRig.root.position.x += (SPOT_FAR.x - S.nonRig.root.position.x) * (1 - Math.exp(-dt * 2.5)); // v9.6: side-step to the side away from the bowler
   S.nonRig.update(dt, { look: celebrating ? centreLook : (S.nonRig.root.position.z > 0 ? farLook : batterLook) });
   updateRunners(dt);
 

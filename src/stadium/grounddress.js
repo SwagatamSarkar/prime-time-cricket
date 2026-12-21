@@ -155,7 +155,7 @@ export function dressRoof(root, { layout, profile, shape, spans, gaps }) {
     bt.add(lip, roofLip(rIn, hIn + lift - 0.78, len, 64).rotateY(-s.a0));
     if (hoop) bt.add(rim, new THREE.TorusGeometry(rOut - 0.2, 0.22, 5, 24, len).rotateX(Math.PI / 2).rotateY(-s.a0).translate(0, hOut + lift, 0));
   });
-  bt.flush({ cast: true });
+  bt.flush();
   // trusses: a thin steel beam under the roof at each rib angle, with a hanging brace; purlin rings tie them together
   const ribs = [], slope = Math.atan2(hOut - hIn, rOut - rIn), len = Math.hypot(rOut - rIn, hOut - hIn);
   for (const s of covered) { const nr = Math.max(2, Math.round(profile.roofRibs * (s.a1 - s.a0) / TAU)); for (let k = 0; k <= nr; k++) ribs.push(s.a0 + (s.a1 - s.a0) * k / nr); }
@@ -183,7 +183,7 @@ export function dressRoof(root, { layout, profile, shape, spans, gaps }) {
   for (const s of covered) { if (s.cut0) cols.push(s.a0 + 0.01); if (s.cut1) cols.push(s.a1 - 0.01); } // where a partial roof ends mid-stand
   const bt3 = batcher(root);
   for (const a of cols) { const r = rOut - 1.2, h = hOut - 0.6; bt3.add(pil, new THREE.CylinderGeometry(0.38, 0.5, h, 8).translate(Math.cos(a) * r, h / 2, Math.sin(a) * r)); }
-  bt3.flush({ cast: true });
+  bt3.flush();
   return { roofTopH: hOut + 2.4, roofInner: rIn, roofOuter: rOut, hOut, hIn, underMat: under };
 }
 
@@ -256,7 +256,7 @@ export function dressScreenFrame(root, { x, y, z, w = 21.2, h = 8.7, yaw = 0 }) 
 function gablePrism(len, w, h, mat) { // a gabled roof along x: triangle in z/y
   const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.closePath();
   const g = new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: false }); g.translate(0, 0, -len / 2); g.rotateY(Math.PI / 2);
-  const m = new THREE.Mesh(g, mat); m.castShadow = true; return m;
+  const m = new THREE.Mesh(g, mat); return m; // v9.6: only players, the ball, the bat and the stumps cast real shadows
 }
 const clockFace = (r, mat, rimMat) => { const g = new THREE.Group(); const f = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.15, 20), mat); f.rotation.x = Math.PI / 2; g.add(f); const rm = new THREE.Mesh(new THREE.TorusGeometry(r, 0.12, 5, 20), rimMat); g.add(rm); const h1 = box(0.12, r * 0.8, 0.05, rimMat, 0, 0, 0.1); h1.position.y = r * 0.4; const h2 = box(r * 0.6, 0.1, 0.05, rimMat, 0, 0, 0.1); h2.position.x = r * 0.3; g.add(h1, h2); return g; };
 
@@ -379,7 +379,7 @@ export function dressForeground(root, { boundary, profile, shape, avoid = [] }) 
     const r = boundary + 0.85; q.setFromAxisAngle(up, yawTo(a)); p.set(Math.cos(a) * r, 0.24, Math.sin(a) * r); sc.set(3.6, 0.48, 0.42);
     cush.setMatrixAt(n++, m4.compose(p, q, sc));
   }
-  cush.count = n; cush.castShadow = true; root.add(cush);
+  cush.count = n; root.add(cush);
 }
 
 // ---------------------------------------------------------------- boards and sightscreens (every ground)

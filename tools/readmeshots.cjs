@@ -6,7 +6,7 @@ const OUT = process.argv[2] || path.resolve(__dirname, '..', 'docs', 'screenshot
 const CFG = { user: 'IND', opp: 'AUS', overs: 5, difficulty: 'medium', crowd: 'full', marker: 'on', pace: 'quick', motion: 'full' };
 const SHOTS = [
   { name: 'menu' },
-  { name: 'london-day', cfg: { venue: 'london', time: 'day' }, decision: 'bat', state: 'bowling' },
+  { name: 'london-day', cfg: { venue: 'london', time: 'day' }, decision: 'bat', state: 'bowling', cam: { pos: [14, 9, 30], look: [-40, 14, -70] } }, // v9.6: the backdrop (pavilion, bridge towers, floodlight), HUD hidden, so it differs from docs/banner.jpg
   { name: 'kolkata-night', cfg: { venue: 'kolkata', time: 'night' }, decision: 'bat', state: 'bowling', cam: { pos: [-14, 9, 30], look: [30, 9, -65] } }, // the ground, HUD hidden
   { name: 'bowling', cfg: { venue: 'london', time: 'dusk' }, decision: 'bowl', state: 'aim' },
 ];

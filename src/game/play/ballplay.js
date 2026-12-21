@@ -346,9 +346,10 @@ export function physicsStep(dt) {
         sound.bounce(0.9);
         ball.vz *= 0.1; ball.vx = -0.5; ball.vy = 1;
         const where = { x: 0, z: BAT_Z };
-        const padOut = () => finishDelivery({ runs: 0, wicket: true, how: 'lbw', text: 'OUT! LBW', color: RED, where });
+        const swungUser = () => S.swing.used && !S.swing.hitDone && !S.swing.ai && S.userBatting; // the swing missed and the ball struck the pad: show the timing too
+        const padOut = () => { if (swungUser()) showMiss(px, py); finishDelivery({ runs: 0, wicket: true, how: 'lbw', text: 'OUT! LBW', color: RED, where }); };
         const padNotOut = () => {
-          showTiming(`Not out · ${d.reason}`);
+          if (swungUser()) showMiss(px, py, `Not out · ${d.reason} · Missed`); else showTiming(`Not out · ${d.reason}`);
           if (byeRunning()) { // v8.18
             if (legByeRuns({ swung: S.swing.used, noBall: S.noBallNow })) startExtra('legbye', legByeDeflection({ hand: batSgn(), rnd: dbg.byeRnd || rand }));
             else finishDelivery({ runs: 0, wicket: false, extra: null, text: 'PAD! NOT OUT', color: '#cfd8dc', where });
@@ -418,12 +419,12 @@ export function runResult(runs) {
   return { runs, extra, text: extraText(extra, runs), color: '#ffd23f' };
 }
 // A swing that found nothing: how early or late, and what suited the ball. cx / cy: the ball as it passes the stumps.
-function showMiss(cx, cy) {
+function showMiss(cx, cy, lead = 'Missed') {
   const hand = batSgn(), relX = (cx - S.strikerRig.root.position.x) * hand, spin = S.bowlerKind === 'spin';
   const mc = missCall({ zAtStart: S.swing.zStart, vz: S.swing.vzStart, contactZ: CONTACT_Z - S.swing.advanceDist });
   const mw = explainShot({ band: S.swing.band, foot: S.swing.foot, fit: S.swing.fit, skill: S.swing.skill, timingKind: mc.side < 0 ? 'early' : 'late' });
   const tip = S.practiceOn && coach.enabled ? tipOf(coach.bat({ missSide: mc.side, pitchLen: S.pitchLen, aim: S.swing.aim * hand, ballX: relX, fit: S.swing.fit, spin, defend: S.swing.defend, loft: S.swing.loft })) : '';
-  showTiming(`Missed · ${mc.label}`, 'bad', joinWhy(mw && mw.tone === 'bad' ? mw.text : '', tip), suitedText(suitedShots({ pitchLen: S.pitchLen, ballY: cy, ballX: relX, spin }), hand));
+  showTiming(`${lead} · ${mc.label}`, 'bad', joinWhy(mw && mw.tone === 'bad' ? mw.text : '', tip), suitedText(suitedShots({ pitchLen: S.pitchLen, ballY: cy, ballX: relX, spin }), hand));
 }
 export function updateCue() {
   const show = S.userBatting && S.state === 'bowling' && !S.swing.hitDone && ball.z < BAT_Z;

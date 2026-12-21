@@ -170,12 +170,14 @@ function finalizeMatch() {
   const res = S.match.result();
   const mine = S.match.innings.find((i) => i.side === 'user');
   const theirs = S.match.innings.find((i) => i.side === 'opp');
-  S.record = applyResult(S.record, {
-    outcome: res.outcome, overs: S.cfg.overs, userBest: mine.runs, userRuns: mine.runs, oppRuns: theirs.runs,
-    opp: S.cfg.opp, difficulty: S.cfg.difficulty, when: new Date().toISOString(), venue: S.loadedVenue, faced: S.batTally.faced, bounds: S.batTally.bounds,
-  });
+  if (!S.replaying) { // a bug-report replay plays a match that is already in the record: don't count it twice
+    S.record = applyResult(S.record, {
+      outcome: res.outcome, overs: S.cfg.overs, userBest: mine.runs, userRuns: mine.runs, oppRuns: theirs.runs,
+      opp: S.cfg.opp, difficulty: S.cfg.difficulty, when: new Date().toISOString(), venue: S.loadedVenue, faced: S.batTally.faced, bounds: S.batTally.bounds,
+    });
+    saveRecord(store, S.record);
+  }
   S.batTally = newTally();
-  saveRecord(store, S.record);
   if (!S.replaying && inSeries()) {
     S.series = addMatch(S.series, { outcome: res.outcome, userRuns: mine.runs, userWickets: mine.wickets, oppRuns: theirs.runs, oppWickets: theirs.wickets, overs: S.cfg.overs, difficulty: S.cfg.difficulty, venue: S.loadedVenue });
     saveSeries(store, S.series);

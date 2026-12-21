@@ -477,11 +477,17 @@ outgoingLight = mix(outgoingLight, uHaze, vHaze.x + (1.0 - vHaze.x) * low * uLow
     return g;
   }
   const strut = (a, b, t, mat) => mesh(strutGeo(a, b, t), mat);
+  const FLOODLIT = { 'crag-castle': 0.42, 'three-towers-deck': 0.36, 'prism-tower': 0.3, 'telecom-tower': 0.24, 'concrete-mast': 0.24, 'needle-tower': 0.24, 'bank-tower': 0.24,
+    'clock-tower': 0.3, 'sail-opera': 0.3, 'harbour-bridge': 0.2, 'river-bridge': 0.16, dome: 0.2, windmill: 0.2, spire: 0.2 }; // how strongly each is washed at night (0.14 for the heroes not listed)
+  // v9.6: at night a signature landmark is floodlit and its windows are lit, as on a TV broadcast (they used to fall into the dark: the
+  // Edinburgh castle, the Singapore sky deck and London's clock tower vanished). Dark glass lights up; everything else gets a warm wash.
+  const lightUp = (m0, flood) => { for (let i = m0; i < mats.length; i++) { if (mats[i].base.getHex() === 0x3c4650) mats[i].glow = 0.9; else mats[i].warm = flood; } };
   const HEROES = heroBuilders({ M, box, cyl, cone, dome, mesh, strut, cantilever: () => cantileverBridge() });
   // every signature landmark is fitted to the same size on screen; a low, wide one is stood on a rise so it clears the stands
   function hero(id) {
     const m0 = mats.length, inner = HEROES[id](), size = new THREE.Box3().setFromObject(inner).getSize(new THREE.Vector3());
     for (let i = m0; i < mats.length; i++) mats[i].haze = Math.min(mats[i].haze, 0.16);
+    lightUp(m0, FLOODLIT[id] ?? 0.14);
     const k = Math.min(82 / size.y, 108 / size.x), lift = Math.max(0, 68 - size.y * k), g = new THREE.Group();
     inner.scale.setScalar(k); inner.position.y = lift; g.add(inner);
     if (lift > 6) g.add(land(mound(size.x * k, Math.max(30, size.z * k), lift), 0.1));
@@ -493,7 +499,8 @@ outgoingLight = mix(outgoingLight, uHaze, vHaze.x + (1.0 - vHaze.x) * low * uLow
     const build = isHero ? () => hero(l.id) : isLand ? () => terrain(l.id) : BUILD[l.id];
     if (!build) continue;
     const m0 = mats.length;
-    const g = build(), x = Math.cos(l.a) * l.r, z = Math.sin(l.a) * l.r;
+    const g = build(); if (!isHero && !isLand && FLOODLIT[l.id]) lightUp(m0, FLOODLIT[l.id]);
+    const x = Math.cos(l.a) * l.r, z = Math.sin(l.a) * l.r;
     if (isHero || isLand) l = { ...l, scale: isHero ? 1 : 0.84 };
     if (paleFar && !isHero && !isLand) for (let i = m0; i < mats.length; i++) mats[i].haze = Math.max(mats[i].haze, 0.3 + 0.55 * Math.min(1, Math.max(0, (l.r - 150) / 150))); // v8.10: farther is paler
     g.position.set(x, 0, z); g.rotation.y = Math.atan2(-x, -z); g.scale.setScalar(l.scale);
@@ -575,7 +582,7 @@ outgoingLight = mix(outgoingLight, uHaze, vHaze.x + (1.0 - vHaze.x) * low * uLow
       g.fillStyle = lit ? '#000' : '#f4f1ea'; g.fillRect(0, 0, cv.width, cv.height);
       for (let f = 0; f < TH; f++) for (let b = 0; b < TW; b++) {
         const x = b * PX + 7, y = f * PX + 8, on = R(f * 13 + b * 7 + 3) > 0.32;
-        if (lit) { if (on) { g.fillStyle = R(f * 5 + b) > 0.7 ? '#ffe6b0' : '#ffd08a'; g.fillRect(x, y, PX - 14, PX - 17); } }
+        if (lit) { if (on) { g.fillStyle = ['#ffd08a', '#ffc470', '#ffe0a8', '#ffe9c4', '#ffb866'][Math.floor(R(f * 5 + b) * 5)]; g.fillRect(x, y, PX - 14, PX - 17); } }
         else { g.fillStyle = on ? '#6f8199' : '#566678'; g.fillRect(x, y, PX - 14, PX - 17); g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(b * PX, f * PX + PX - 3, PX, 3); }
       }
       const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
@@ -592,7 +599,9 @@ outgoingLight = mix(outgoingLight, uHaze, vHaze.x + (1.0 - vHaze.x) * low * uLow
       const n = geo.attributes.position.count, pos = geo.attributes.position, nor = geo.attributes.normal;
       const a = new Float32Array(n * 3), hz = new Float32Array(n * 2), ed = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) {
-        a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; hz[i * 2] = band; hz[i * 2 + 1] = top;
+        // v9.6 baked ambient occlusion: a wall is up to 14% darker at its foot (the street, the stands and its neighbours shade it); roofs and tops are untouched
+        const ao = Math.abs(nor.getY(i)) > 0.5 ? 1 : 0.86 + 0.14 * Math.min(1, Math.max(0, pos.getY(i)) / 10);
+        a[i * 3] = c.r * ao; a[i * 3 + 1] = c.g * ao; a[i * 3 + 2] = c.b * ao; hz[i * 2] = band; hz[i * 2 + 1] = top;
         if (!wall || Math.abs(nor.getY(i)) > 0.5) continue;
         const tx = nor.getZ(i), tz = -nor.getX(i), side = Math.sign((pos.getX(i) - wall.x) * tx + (pos.getZ(i) - wall.z) * tz);
         ed[i * 3] = tx * side; ed[i * 3 + 2] = tz * side;
@@ -676,7 +685,7 @@ outgoingLight = mix(outgoingLight, uHaze, vHaze.x + (1.0 - vHaze.x) * low * uLow
       if (m.emissive && !e.noEmissive) m.emissive.copy(m.color).multiplyScalar(0.3 * (1 - T.night)); // lifts faces turned away from the sun, so far-off buildings do not go black
       if (e.warm) m.emissive.setHex(0xffc98a).multiplyScalar(e.warm * T.night * 0.55); // v8.11: floodlit marble at night
     }
-    if (towerMat) towerMat.emissiveIntensity = T.night * (layered ? 1.5 : 1.8);
+    if (towerMat) towerMat.emissiveIntensity = T.night * (layered ? 1.85 : 1.8); // v9.6: lit windows glow a little more (was 1.5)
   }
   function dispose() { if (winTex) winTex.dispose(); if (litTex) litTex.dispose(); }
   return { group, setTime, dispose };

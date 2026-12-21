@@ -16,15 +16,19 @@ export const vivid = (t) => css(lum(t.primary) < 55 ? t.secondary : t.primary);
 
 export function createHudControl({ isSimming, isTutOpen, resultTime }) {
   let bannerTimer = 0;
-  function showBanner(text, color = '#fff', sub = '') {
+  // live: a call made while the ball is in play (NO BALL, FREE HIT). It sits high and clears quickly so it never covers the
+  // ball or the pitch marker for the next delivery.
+  function showBanner(text, color = '#fff', sub = '', live = false) {
+    hud.banner.classList.toggle('live', live);
     hud.bannerT.textContent = text;
     hud.bannerS.textContent = sub;
     hud.banner.style.color = color;
     hud.banner.classList.remove('show', 'hide');
     void hud.banner.offsetWidth; // restart the pop animation
     hud.banner.classList.add('show');
-    bannerTimer = resultTime() - 0.3;
+    bannerTimer = live ? 1.2 : resultTime() - 0.3;
   }
+  function hideBanner() { bannerTimer = 0; hud.banner.classList.remove('show', 'hide'); }
   function showTiming(text, tone = '', why = '', suited = '') {
     hud.timing.textContent = text;
     for (const line of [why, suited]) if (line) { const w = document.createElement('small'); w.textContent = line; hud.timing.appendChild(w); }
@@ -87,5 +91,5 @@ export function createHudControl({ isSimming, isTutOpen, resultTime }) {
     clearTimeout(tickerTimer);
     tickerTimer = setTimeout(() => el.classList.remove('show'), 6500);
   }
-  return { showBanner, tickBanner, showTiming, showLower, clearStrips, holdLower, dropLowerQueue, say };
+  return { showBanner, hideBanner, tickBanner, showTiming, showLower, clearStrips, holdLower, dropLowerQueue, say };
 }

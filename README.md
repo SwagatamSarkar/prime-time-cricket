@@ -1,15 +1,15 @@
-# Prime Time Cricket v9.5.0
+# Prime Time Cricket v9.6.0
 
 **Play it now:** https://swagatamsarkar.github.io/prime-time-cricket/ (keyboard, an Xbox controller in Edge, or Casual touch controls on a phone held sideways: tap to swing, swipe to aim)
 
-**v9.5 "Polish" (in a pull request):** a firmer feel and a better night. Reduced motion now turns hit-stop, slow motion, shake and punch fully off; sixes get a gentle camera nudge; the keeper and catches have a glove thump and sixes a crowd swell; night matches get several fainter floodlight shadows per player on desktop; the ball is white under the lights and red by day; grass flies off outfield bounces; the result card shows the best stand; and a **Whites kit** option puts both sides in cream with team-colour trim. **v9.4 "Tuning"** made the AI harder and more realistic. Medium AI batters now score at a believable rate (they were far too weak against spin), pace bowlers hold a good length more often, and Hard is a real step up. v9.3 added a one-line phone scoreboard and pull-request checks (sim fingerprints, emulated-iPhone pass). Secondary motion, screen finish, skyline depth and cutscene upgrades are scheduled for v9.6 in `PROJECT_STATE.md`.
-
 **T20-style cricket in your browser, presented like a TV broadcast.** A stylized 3D arcade game (Three.js + Vite) with a full match against an AI that learns how you score. Nothing to install, no account, nothing sent anywhere. All players are fictional.
+
+![Prime Time Cricket: T20 cricket in your browser, presented like a TV broadcast](docs/banner.jpg)
 
 | | |
 | --- | --- |
-| ![Batting in a day match in London](docs/screenshots/london-day.jpg) | ![Kolkata at night](docs/screenshots/kolkata-night.jpg) |
-| Batting, London | Kolkata at night |
+| ![London by day: the pavilion, bridge towers and floodlights behind the stands](docs/screenshots/london-day.jpg) | ![Kolkata at night](docs/screenshots/kolkata-night.jpg) |
+| London by day, the backdrop | Kolkata at night |
 | ![Choosing a delivery](docs/screenshots/bowling.jpg) | ![The home screen](docs/screenshots/menu.jpg) |
 | Bowling: pace, ball, line, length and field | Home screen |
 
@@ -33,7 +33,8 @@
 - **80 fictional grounds in 30 countries**, each with its own stadium and skyline: mountains, harbours, lighthouses, towers and more.
 - **A living sky:** birds, aircraft or a blimp, boats and road traffic; day, dusk and night, with weather.
 - **TV presentation:** venue and line-up cards, replays, wagon wheel and pitch map, commentary ticker and crowd audio.
-- **Players with their own habits:** different stances, follow-throughs, running styles, builds and kit.
+- **Players with their own habits:** different stances, follow-throughs, running styles, builds and kit, and a little overshoot and shirt flutter as they move.
+- **A finer night and skyline:** warm lit windows and floodlit landmarks at night on every ground; on the High quality tier (desktop) also warmer sunlight, cooler shadows and a light blur on the far skyline in wide shots.
 
 ### Made from code
 - Players, stadiums, crowd, skylines, kit and sound are all generated in code. No third-party model or sound file ships.

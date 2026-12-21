@@ -214,7 +214,8 @@ export const farStumps = makeStumps(BOWL_Z);
 export const stumpSets = [nearStumps, farStumps];
 // ---------------------------------------------------------------- people
 export const SPOT_NEAR = new THREE.Vector3(STANCE_X, 0, 9.7);        // striker's stance
-export const SPOT_FAR = new THREE.Vector3(-1.55, 0, BOWL_Z + 1.1);   // non-striker's spot at the bowler's end
+export const NON_SIDE_X = 1.55; // v9.6: the non-striker stands this far to the side of the stumps; which side comes from the bowler's release (placeRoles)
+export const SPOT_FAR = new THREE.Vector3(-NON_SIDE_X, 0, BOWL_Z + 1.1);   // non-striker's spot at the bowler's end
 export const batters = [createBatter(scene), createBatter(scene)];
 S.strikerRig = batters[0], S.nonRig = batters[1];
 export const bowlerAnim = createBowler(scene);
@@ -320,7 +321,7 @@ S.aimTarget = null, S.aimProf = null;      // where your delivery is aimed; your
 S.pitchReportNow = null;                 // how far the last ball pitched from the target
 export const spreadCur = { x: -1, z: -1 };
 // ---------------------------------------------------------------- HUD
-export const { showBanner, tickBanner, showTiming, showLower, clearStrips, holdLower, dropLowerQueue, say } = createHudControl({ isSimming: () => !!S.simming, isTutOpen: () => S.tutOpen, resultTime: () => resultTimeNow() }); // v8.24: src/game/hud/hud.js
+export const { showBanner, hideBanner, tickBanner, showTiming, showLower, clearStrips, holdLower, dropLowerQueue, say } = createHudControl({ isSimming: () => !!S.simming, isTutOpen: () => S.tutOpen, resultTime: () => resultTimeNow() }); // v8.24: src/game/hud/hud.js
 export const { renderScore, renderCards, chaseLine, renderDrsInfo, resetScoreBump } = createHudScore({ // v8.25: src/game/hud/hudscore.js (reads these at call time; never assigns them)
   get innings() { return innings; }, get stand() { return stand; }, get order() { return order; }, get stats() { return stats; }, get stadium() { return S.stadium; },
   get match() { return S.match; }, get challenge() { return S.challenge; }, get userBatting() { return S.userBatting; }, get tracker() { return S.tracker; },

@@ -275,7 +275,11 @@ test('ASSET_MANIFEST.md lists every file in public/ and nothing that is missing'
   const listed = [...md.matchAll(/^\|\s*`(public\/[^`]+)`/gm)].map((m) => m[1]);
   for (const f of files) assert.ok(listed.includes(f), `${f} is not in ASSET_MANIFEST.md`);
   for (const f of listed) assert.ok(files.includes(f), `${f} is in the manifest but not in public/`);
-  assert.equal(files.length, 0, 'v8.6: no third-party asset ships; add a manifest row (and licence) before adding one');
+  // v8.6: no third-party asset ships. v9.6: a file in public/ is allowed only when its manifest row says "Own work" (the licence column).
+  for (const f of files) {
+    const row = md.split('\n').find((l) => l.startsWith(`| \`${f}\``)) ?? '';
+    assert.equal(row.split('|')[4]?.trim(), 'Own work', `${f}: licence status must be "Own work" (no third-party file ships)`); // cells: '', file, what, source, licence, used
+  }
 });
 
 test('v8.34: Xbox, phones and tablets start Low; a desktop does not', () => {
