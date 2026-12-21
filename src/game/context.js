@@ -320,7 +320,7 @@ S.aimTarget = null, S.aimProf = null;      // where your delivery is aimed; your
 S.pitchReportNow = null;                 // how far the last ball pitched from the target
 export const spreadCur = { x: -1, z: -1 };
 // ---------------------------------------------------------------- HUD
-export const { showBanner, tickBanner, showTiming, showLower, clearStrips, holdLower, dropLowerQueue, say } = createHudControl({ isSimming: () => !!S.simming, isTutOpen: () => S.tutOpen, resultTime: () => resultTimeNow() }); // v8.24: src/game/hud/hud.js
+export const { showBanner, hideBanner, tickBanner, showTiming, showLower, clearStrips, holdLower, dropLowerQueue, say } = createHudControl({ isSimming: () => !!S.simming, isTutOpen: () => S.tutOpen, resultTime: () => resultTimeNow() }); // v8.24: src/game/hud/hud.js
 export const { renderScore, renderCards, chaseLine, renderDrsInfo, resetScoreBump } = createHudScore({ // v8.25: src/game/hud/hudscore.js (reads these at call time; never assigns them)
   get innings() { return innings; }, get stand() { return stand; }, get order() { return order; }, get stats() { return stats; }, get stadium() { return S.stadium; },
   get match() { return S.match; }, get challenge() { return S.challenge; }, get userBatting() { return S.userBatting; }, get tracker() { return S.tracker; },

@@ -64,7 +64,7 @@ export function stepBowler(dt) {
       blob.visible = true;
       hud.delivery.textContent = `${displayKmh(S.ballSpeed)} km/h`;
       hud.delivery.classList.add('show');
-      if (S.noBallNow) { showBanner('NO BALL!', '#ffd23f', 'free hit next ball'); }
+      if (S.noBallNow) { showBanner('NO BALL!', '#ffd23f', 'free hit next ball', true); }
       if (S.relFx) { // v6.1: your release lands here, when the ball leaves the hand
         const pf = fxTrigger(S.relFx, ball.x, ball.y, ball.z, { speed: 0.6 });
         if (!dbg.noRender) sound.releaseSnap(S.relFx.sound);

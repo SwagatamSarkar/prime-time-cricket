@@ -1,7 +1,7 @@
 // Split out of main.js (v8.32): choosing a bowler, aiming and releasing the ball.
 import { endOverBreak, showInningsSplash } from '../flow/matchflow.js';
 import { fadeProgress, resetStumps, updateFade } from '../view/environment.js';
-import { BOWLER_RELEASE, RUN_WIDE_PACE, RUN_WIDE_SPIN, aimMarker, ball, ballMesh, batSgn, blob, bowler, bowlerAnim, bowlerStart, coach, dbg, fxr, gfxOn, hidePitchMap, histOf, humanBats, innings, lefty, meterEl, order, ppOff, renderCards, runners, showBanner, showCard, showLower, showTiming, sound, spreadCur, stand, standOff, stats, tipOf, umpire, wearOn, wearText } from '../context.js';
+import { BOWLER_RELEASE, RUN_WIDE_PACE, RUN_WIDE_SPIN, aimMarker, ball, ballMesh, batSgn, blob, bowler, bowlerAnim, bowlerStart, coach, dbg, fxr, gfxOn, hidePitchMap, histOf, humanBats, innings, lefty, meterEl, order, ppOff, renderCards, runners, hideBanner, showBanner, showCard, showLower, showTiming, sound, spreadCur, stand, standOff, stats, tipOf, umpire, wearOn, wearText } from '../context.js';
 import { S } from '../state.js';
 import { endCover } from './fieldingstep.js';
 import { $, hud } from '../hud/hud.js';
@@ -34,6 +34,7 @@ import { venueById } from '../../stadium/venues.js';
 import { rand } from '../../core/rng.js';
 
 export function nextDelivery() {
+  hideBanner();
   endOverBreak();
   resetStumps();
   hidePitchMap(); fxr.clearTrail(); S.bounceInfo = null; S.relFx = null;
@@ -182,7 +183,7 @@ function continueDelivery(o) {
   S.freeHitNow = innings.freeHit;
   S.noBallNow = false;
   document.body.classList.toggle('free-hit', S.freeHitNow);
-  if (S.freeHitNow) showBanner('FREE HIT', '#ffd23f', 'only a run out can dismiss the batter');
+  if (S.freeHitNow) showBanner('FREE HIT', '#ffd23f', 'only a run out can dismiss the batter', true);
   if (!S.userBatting) { enterAim(); return; } // the user picks pace, line and length, then releases on the meter
   prepareDelivery(null, null);
 }

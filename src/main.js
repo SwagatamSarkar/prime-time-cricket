@@ -13,7 +13,7 @@ import { endBallReplay, replayFail, startBallReplay, startReplay, stepBallReplay
 import { CAMERA_SETTLE_DIST, CAMERA_SETTLE_MAX } from './match/pacing.js';
 import { stepActors, stepBowler, stepFlow, stepHolds, stepLooseBall, stepPlay, stepSwingClock } from './game/view/frame.js';
 import { renderFrame, setCamera, stepCamera, updateAimAids, updateBallVisual, updateStance } from './game/view/camera.js';
-import { haltSim, renderSim, requestSim } from './game/play/sim.js';
+import { haltSim, renderSim, requestSim } from './game/play/sim.js'; import { wireSimButtons } from './game/input/simguard.js';
 import { paceWall } from './render/framepace.js';
 import { autoStep } from './render/quality.js';
 import { applyTier, drawScene, loadVenue, setCrowdDetail, setQualitySetting } from './game/view/environment.js';
@@ -210,7 +210,7 @@ hud.btnMute.addEventListener('click', toggleMute);
 hud.btnTime.addEventListener('click', cycleTime);
 $('btn-again').addEventListener('click', () => { sound.ui(true); if (S.challenge) retryChallenge(); else startSecondInnings(); });
 $('btn-next').addEventListener('click', () => { sound.ui(true); playNextChallenge(); });
-for (const [id, mode] of [['simOver', 'over'], ['simFive', 'five'], ['simTen', 'ten'], ['simInn', 'innings']]) $(id).addEventListener('click', (e) => { e.currentTarget.blur(); sound.ui(); requestSim(mode); }); // blur: Space must not press it again
+wireSimButtons({ $, sound, requestSim });
 $('btn-teams').addEventListener('click', () => { sound.ui(); goMenu(); });
 $('btn-rematch').addEventListener('click', () => { sound.ui(true); rematch(); });
 $('btn-teams2').addEventListener('click', () => { sound.ui(); goMenu(); });

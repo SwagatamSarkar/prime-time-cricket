@@ -271,7 +271,12 @@ export function showInningsSplash() {
   $('sp2s').textContent = ppo && !S.match.inSuper ? `${sub} · powerplay ${ppo} over${ppo > 1 ? 's' : ''}` : sub;
   const el = $('splash2');
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  // Drop .show once the 3.2s slide has played. A lingering .show makes the CSS animation restart every time the
+  // element goes display:none -> visible again (Sim over, replays/cinematic, menu), so the card kept reappearing mid-innings.
+  clearTimeout(splashTimer);
+  splashTimer = setTimeout(() => el.classList.remove('show'), 3300);
 }
+let splashTimer = 0;
 function beginReady() {
   S.readyOn = true; S.readyT = 0; S.readyGo = -1;
   const balls = innings.maxOvers * innings.ballsPerOver;
