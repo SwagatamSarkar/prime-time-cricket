@@ -6,6 +6,8 @@
 
 **T20-style cricket in your browser, presented like a TV broadcast.** A stylized 3D arcade game (Three.js + Vite) with a full match against an AI that learns how you score. Nothing to install, no account, nothing sent anywhere. All players are fictional.
 
+![Prime Time Cricket: T20 cricket in your browser, presented like a TV broadcast](docs/banner.jpg)
+
 | | |
 | --- | --- |
 | ![Batting in a day match in London](docs/screenshots/london-day.jpg) | ![Kolkata at night](docs/screenshots/kolkata-night.jpg) |
