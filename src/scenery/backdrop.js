@@ -582,7 +582,7 @@ outgoingLight = mix(outgoingLight, uHaze, vHaze.x + (1.0 - vHaze.x) * low * uLow
       g.fillStyle = lit ? '#000' : '#f4f1ea'; g.fillRect(0, 0, cv.width, cv.height);
       for (let f = 0; f < TH; f++) for (let b = 0; b < TW; b++) {
         const x = b * PX + 7, y = f * PX + 8, on = R(f * 13 + b * 7 + 3) > 0.32;
-        if (lit) { if (on) { g.fillStyle = R(f * 5 + b) > 0.7 ? '#ffe6b0' : '#ffd08a'; g.fillRect(x, y, PX - 14, PX - 17); } }
+        if (lit) { if (on) { g.fillStyle = ['#ffd08a', '#ffc470', '#ffe0a8', '#ffe9c4', '#ffb866'][Math.floor(R(f * 5 + b) * 5)]; g.fillRect(x, y, PX - 14, PX - 17); } }
         else { g.fillStyle = on ? '#6f8199' : '#566678'; g.fillRect(x, y, PX - 14, PX - 17); g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(b * PX, f * PX + PX - 3, PX, 3); }
       }
       const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
@@ -599,7 +599,9 @@ outgoingLight = mix(outgoingLight, uHaze, vHaze.x + (1.0 - vHaze.x) * low * uLow
       const n = geo.attributes.position.count, pos = geo.attributes.position, nor = geo.attributes.normal;
       const a = new Float32Array(n * 3), hz = new Float32Array(n * 2), ed = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) {
-        a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; hz[i * 2] = band; hz[i * 2 + 1] = top;
+        // v9.6 baked ambient occlusion: a wall is up to 14% darker at its foot (the street, the stands and its neighbours shade it); roofs and tops are untouched
+        const ao = Math.abs(nor.getY(i)) > 0.5 ? 1 : 0.86 + 0.14 * Math.min(1, Math.max(0, pos.getY(i)) / 10);
+        a[i * 3] = c.r * ao; a[i * 3 + 1] = c.g * ao; a[i * 3 + 2] = c.b * ao; hz[i * 2] = band; hz[i * 2 + 1] = top;
         if (!wall || Math.abs(nor.getY(i)) > 0.5) continue;
         const tx = nor.getZ(i), tz = -nor.getX(i), side = Math.sign((pos.getX(i) - wall.x) * tx + (pos.getZ(i) - wall.z) * tz);
         ed[i * 3] = tx * side; ed[i * 3 + 2] = tz * side;
@@ -683,7 +685,7 @@ outgoingLight = mix(outgoingLight, uHaze, vHaze.x + (1.0 - vHaze.x) * low * uLow
       if (m.emissive && !e.noEmissive) m.emissive.copy(m.color).multiplyScalar(0.3 * (1 - T.night)); // lifts faces turned away from the sun, so far-off buildings do not go black
       if (e.warm) m.emissive.setHex(0xffc98a).multiplyScalar(e.warm * T.night * 0.55); // v8.11: floodlit marble at night
     }
-    if (towerMat) towerMat.emissiveIntensity = T.night * (layered ? 1.5 : 1.8);
+    if (towerMat) towerMat.emissiveIntensity = T.night * (layered ? 1.85 : 1.8); // v9.6: lit windows glow a little more (was 1.5)
   }
   function dispose() { if (winTex) winTex.dispose(); if (litTex) litTex.dispose(); }
   return { group, setTime, dispose };
