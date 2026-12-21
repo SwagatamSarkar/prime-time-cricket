@@ -9,7 +9,7 @@ The game plays best in a desktop browser with a keyboard (full controls, the bes
 ## Playing in two minutes
 1. Press any key on the title, then **Play match** (or press **Space**). Pick heads or tails (**1** or **2**).
 2. **Batting:** press **Space** (or click) just as the ball reaches you. Hold **W** to hit in the air, **A** or **D** to aim leg or off side, **S** to defend. After each ball it tells you how many milliseconds early or late you were.
-3. **Bowling:** pick a line (**A**/**D**) and a length (**S**/**W**), then press **Space** to bowl, and **Space** again to release when the marker is in the green zone.
+3. **Bowling:** pick a line (**A**/**D**) and a length (**S**/**W**), then press **Space** to bowl, and **Space** again to release when the marker is in the green zone (the striped gold part in the middle is the best release).
 4. **H** shows every control and pauses the game. **Esc** goes back to the menu.
 
 ## What to try (about 30 minutes)
@@ -23,7 +23,9 @@ Tick these off as you go. Skip any that bore you, and tell me which.
 7. A **bowling spell** (bowl a full over yourself): does your bowling feel like it matters?
 8. A **DRS review** (when you are given out or an appeal is turned down): is it clear what happened?
 9. The **Broadcast camera** (press **C**): which camera do you prefer, and why?
-10. **Send a bug report** if anything looks or feels wrong (below).
+10. **A night match** (**T** cycles day, dusk, night) at a big city: look round the stands and sky. Does anything look odd, too busy or too bright?
+11. **A wicket** (bowled or lbw): after it, the replay draws the ball's path. Was it clear?
+12. **Send a bug report** if anything looks or feels wrong (below).
 
 ## Sending feedback
 Plain words are best: what you did, what you expected, what happened. Tell me:

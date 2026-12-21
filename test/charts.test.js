@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classOf, chartRecord, wheelPoints, pitchPoints, sectorOf, wheelSummary, pitchSummary, lengthName, wheelSVG, pitchSVG, chartTiles, CHART_BAT_Z } from '../src/hud/charts.js';
+import { classOf, chartRecord, wheelPoints, pitchPoints, sectorOf, wheelSummary, pitchSummary, lengthName, wheelSVG, pitchSVG, chartTiles, CHART_BAT_Z, markSVG } from '../src/hud/charts.js';
 
 const rec = (o) => chartRecord({ bat: 0, bowl: 0, hit: true, x: 0, z: 0, px: 0, pz: 4, ...o });
 
@@ -68,7 +68,17 @@ test('SVGs are well formed strings with one mark per point', () => {
   assert.equal((w.match(/<line /g) || []).length, 2);
   const p = pitchSVG(pitchPoints([rec({ pz: 4 }), rec({ pz: 7, runs: 0, wicket: true })]), { latest: true });
   assert.ok(p.startsWith('<svg') && p.endsWith('</svg>'));
-  assert.equal((p.match(/<circle /g) || []).length, 2 + 1);
+  assert.equal((p.match(/<circle /g) || []).length, 1 + 1); // v9.7: the wicket is a cross (a path), not a circle
+  assert.equal((p.match(/<path /g) || []).length, 1);
+});
+
+test('v9.7: every shot class has its own shape, so a chart reads without colour', () => {
+  const m = Object.fromEntries(['dot', 'run', 'four', 'six', 'wicket'].map((k) => [k, markSVG(k, 10, 10)]));
+  assert.ok(m.four.startsWith('<rect'));
+  assert.ok(m.six.startsWith('<path') && m.six.includes('Z'));
+  assert.ok(m.wicket.startsWith('<path') && !m.wicket.includes('Z'));
+  assert.ok(m.dot.includes('fill="none"') && !m.run.includes('fill="none"'));
+  assert.equal(new Set(Object.values(m)).size, 5);
 });
 
 test('chartTiles names the top scorer and the tightest bowler', () => {

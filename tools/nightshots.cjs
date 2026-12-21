@@ -1,4 +1,4 @@
-// v9.5: the extra floodlit shadows, same frozen frame with and without (V8OFF=floodshadows), at Broadcast size. Needs `npm run build && npx vite preview --port 5199`.
+// v9.5: the extra floodlit shadows, same frozen frame with and without (V8OFF=floodshadows), at Broadcast size. Needs `npm run build && npx vite preview --port 5199`. NOTE v9.7: the floodshadows switch was removed, so the "without" frame no longer works.
 // Usage: OUT=dir node tools/nightshots.cjs   env: PORT, VENUE (default london), TIMES (default night,dusk), CAM=broadcast|classic
 const { chromium } = require('playwright');
 const fs = require('fs');

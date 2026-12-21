@@ -7,7 +7,7 @@ import { planLife } from './lifeplan.js';
 
 const TAU = Math.PI * 2;
 
-export function createSkyLife(plan, venueId) {
+export function createSkyLife(plan, venueId, towerTops = []) {
   const life = planLife(plan, venueId);
   const group = new THREE.Group();
   group.name = 'skylife';
@@ -80,20 +80,48 @@ export function createSkyLife(plan, venueId) {
     }
     cars.instanceColor.needsUpdate = true;
   }
-  // ---- aviation lights: one Points object; blink on a shared clock, red
-  let lights = null; const nLights = life.beacons.length + (air ? 1 : 0);
-  const lightCol = new Float32Array(Math.max(1, nLights) * 3), lightPos = new Float32Array(Math.max(1, nLights) * 3);
-  if (nLights) {
-    life.beacons.forEach((b, i) => { lightPos.set([b.x, b.y, b.z], i * 3); });
+  let dot = null; // one soft round dot shared by both sets of lights
+  const dotTex = () => {
+    if (dot) return dot;
     const cv = document.createElement('canvas'); cv.width = cv.height = 32;
     const c2 = cv.getContext('2d'), gr = c2.createRadialGradient(16, 16, 0, 16, 16, 16);
     gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
     c2.fillStyle = gr; c2.fillRect(0, 0, 32, 32);
+    return (dot = new THREE.CanvasTexture(cv));
+  };
+  // ---- aviation lights: one Points object; blink on a shared clock, red
+  let lights = null; const nLights = life.beacons.length + (air ? 1 : 0); // (v9.7: the stadium's own tower lights are further down)
+  const lightCol = new Float32Array(Math.max(1, nLights) * 3), lightPos = new Float32Array(Math.max(1, nLights) * 3);
+  if (nLights) {
+    life.beacons.forEach((b, i) => { lightPos.set([b.x, b.y, b.z], i * 3); });
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(lightPos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(lightCol, 3));
-    lights = new THREE.Points(geo, new THREE.PointsMaterial({ size: 7, map: new THREE.CanvasTexture(cv), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    lights = new THREE.Points(geo, new THREE.PointsMaterial({ size: 7, map: dotTex(), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
     lights.frustumCulled = false; lights.renderOrder = 3; group.add(lights);
   }
+
+  // ---- v9.7: red lights on the stadium's own floodlight towers (a smaller point, they stand close), and a warm glow of city light on the horizon at night
+  let towerLights = null; const nTL = towerTops.length;
+  const tlCol = new Float32Array(Math.max(1, nTL) * 3);
+  if (nTL) {
+    const tlPos = new Float32Array(nTL * 3); towerTops.forEach((q0, i) => tlPos.set([q0.x, q0.y, q0.z], i * 3));
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(tlPos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(tlCol, 3));
+    towerLights = new THREE.Points(geo, new THREE.PointsMaterial({ size: 2.6, map: dotTex(), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    towerLights.frustumCulled = false; towerLights.renderOrder = 3; group.add(towerLights);
+  }
+  let glow = null; const bigCity = (plan && plan.towers ? plan.towers.length : 0);
+  if (bigCity >= 4) { // a few towers still means a town; the bigger the city the stronger the glow
+    const GH = 46, segs = 48, pos = [], colr = [], idx = [];
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * TAU, x = Math.cos(a) * 236, z = Math.sin(a) * 236;
+      pos.push(x, -2, z, x, GH, z); colr.push(1, 1, 1, 0, 0, 0); // the bottom edge is lit, the top fades to nothing
+      if (i < segs) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3)); geo.setIndex(idx);
+    glow = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xff9a4e, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide, opacity: 0 }));
+    glow.frustumCulled = false; glow.renderOrder = 1; glow.visible = false; group.add(glow);
+  }
+  const glowK = Math.min(1, 0.45 + bigCity / 40); // 0.45 for a small town, up to 1 for a big city
 
   function place() {
     // birds
@@ -152,6 +180,12 @@ export function createSkyLife(plan, venueId) {
       lightCol.set([v, v * 0.12, v * 0.1], i * 3);
     }
     if (lights) lights.geometry.attributes.color.needsUpdate = true, lights.geometry.attributes.position.needsUpdate = true;
+    for (let i = 0; i < nTL; i++) { // the towers blink slowly, out of step with each other
+      const blink = reduced ? 0.8 : ((((t / 2.0) + i * 0.37) % 1) < 0.3 ? 1 : 0.1), v = on * blink;
+      tlCol.set([v, v * 0.12, v * 0.1], i * 3);
+    }
+    if (towerLights) towerLights.geometry.attributes.color.needsUpdate = true;
+    if (glow) { const g = Math.min(1, Math.max(0, night * 1.4 - 0.2)); glow.visible = g > 0.01 && !rainy; glow.material.opacity = 0.65 * g * glowK; }
   }
 
   function update(dt) {

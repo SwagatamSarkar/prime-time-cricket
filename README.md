@@ -1,4 +1,4 @@
-# Prime Time Cricket v9.6.0
+# Prime Time Cricket v9.7.0
 
 **Play it now:** https://swagatamsarkar.github.io/prime-time-cricket/ (keyboard, an Xbox controller in Edge, or Casual touch controls on a phone held sideways: tap to swing, swipe to aim)
 

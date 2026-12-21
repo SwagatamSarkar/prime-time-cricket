@@ -16,6 +16,15 @@ export const PITCH_LEN_MAX = 12;   // pitch map length shown (m in front of the 
 export const CLASSES = ['dot', 'run', 'four', 'six', 'wicket'];
 export const CLASS_LABEL = { dot: 'Dot', run: '1-3 runs', four: 'Four', six: 'Six', wicket: 'Wicket' };
 export const CLASS_COLOR = { dot: '#9aa7b4', run: '#4fb3ff', four: '#ffd23f', six: '#ff7a3d', wicket: '#ff4d6d' };
+/** v9.7 colour-blind cues: every class also has its own shape, so a chart reads without the colours. dot: small ring, run: disc, four: square, six: diamond, wicket: cross. */
+export function markSVG(cls, x, y, r = 3.4) {
+  const col = CLASS_COLOR[cls], f = (n) => Math.round(n * 10) / 10, edge = 'stroke="rgba(0,0,0,.6)" stroke-width="0.8"';
+  if (cls === 'wicket') return `<path d="M${f(x - r)} ${f(y - r)}L${f(x + r)} ${f(y + r)}M${f(x + r)} ${f(y - r)}L${f(x - r)} ${f(y + r)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>`;
+  if (cls === 'four') return `<rect x="${f(x - r * 0.85)}" y="${f(y - r * 0.85)}" width="${f(r * 1.7)}" height="${f(r * 1.7)}" fill="${col}" ${edge}/>`;
+  if (cls === 'six') return `<path d="M${f(x)} ${f(y - r * 1.25)}L${f(x + r * 1.25)} ${f(y)}L${f(x)} ${f(y + r * 1.25)}L${f(x - r * 1.25)} ${f(y)}Z" fill="${col}" ${edge}/>`;
+  if (cls === 'dot') return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.8)}" fill="none" stroke="${col}" stroke-width="1.4"/>`;
+  return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${col}" ${edge}/>`;
+}
 
 export function classOf(b) {
   if (b.wicket) return 'wicket';
@@ -153,7 +162,7 @@ export function wheelSVG(points, { size = 220, latest = false, label = 'Wagon wh
     const x0 = c, y0 = oy + R * 0.1;
     const x1 = c + Math.sin(p.angle) * R * p.r, y1 = oy + R * 0.1 - Math.cos(p.angle) * R * p.r;
     const col = CLASS_COLOR[p.cls];
-    s += `<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x1)}" y2="${f1(y1)}" stroke="${col}" stroke-width="${p.cls === 'four' || p.cls === 'six' ? 2 : 1.4}" stroke-linecap="round" opacity="${p.cls === 'dot' ? 0.55 : 0.95}"/>`;
+    s += `<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x1)}" y2="${f1(y1)}" stroke="${col}" stroke-width="${p.cls === 'four' || p.cls === 'six' ? 2 : 1.4}" stroke-linecap="round"${p.cls === 'dot' ? ' stroke-dasharray="2 3"' : ''} opacity="${p.cls === 'dot' ? 0.55 : 0.95}"/>` + markSVG(p.cls, x1, y1, 2.8);
     if (latest && i === points.length - 1) s += `<circle cx="${f1(x1)}" cy="${f1(y1)}" r="4.5" fill="none" stroke="#fff" stroke-width="1.8"/>`;
   });
   s += `<text x="${c}" y="12" text-anchor="middle" font-size="9" fill="rgba(255,255,255,.6)">BOWLER</text>${sideTags(hand, 4, size - 4, size - 6)}</svg>`;
@@ -180,7 +189,7 @@ export function pitchSVG(points, { width = 150, height = 240, latest = false, la
   points.forEach((p, i) => {
     const x = Math.max(6, Math.min(w - 6, X(p.x))), y = Y(p.len);
     const col = CLASS_COLOR[p.cls];
-    s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${p.cls === 'wicket' ? 4.6 : 3.4}" fill="${col}" stroke="rgba(0,0,0,.55)" stroke-width="0.8"/>`;
+    s += markSVG(p.cls, x, y, p.cls === 'wicket' ? 4.2 : 3.4);
     if (latest && i === points.length - 1) s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="7" fill="none" stroke="#fff" stroke-width="1.6"/>`;
   });
   s += `${sideTags(hand, 4, width - 4, 12)}</svg>`;
@@ -189,7 +198,7 @@ export function pitchSVG(points, { width = 150, height = 240, latest = false, la
 
 /** The colour key under a chart. */
 export function legendHTML() {
-  return `<div class="clegend">${CLASSES.map((k) => `<span><i style="background:${CLASS_COLOR[k]}"></i>${CLASS_LABEL[k]}</span>`).join('')}</div>`;
+  return `<div class="clegend">${CLASSES.map((k) => `<span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-2px;margin-right:4px">${markSVG(k, 6, 6, 3.6)}</svg>${CLASS_LABEL[k]}</span>`).join('')}</div>`;
 }
 
 /**

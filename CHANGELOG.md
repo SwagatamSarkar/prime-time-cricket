@@ -1,5 +1,18 @@
 # Changelog
 
+## v9.7.0: Polish, part three (2026-12-21, branch `feat/v9.7-polish`; the last release before a freeze)
+**Display only: the sim, replays and share links are untouched; the 15 fingerprints are unchanged (no sim code changed; not re-run).** Scope changed on 2026-12-21 (Sego): cutscenes and key remapping were moved on, and a set of cheap, visible items came in instead. After this release the game is frozen for settling: hand-play and friends' feedback first.
+
+- **Flags and bunting round the stand rim** (grounds with a bowl; not the country grounds): 14 flag poles with waving flags (the pavilion flag's shader, one colour per instance) and pennant strings between them. Three draw calls, no shadows. `dressRim` in `src/stadium/grounddress.js`.
+- **Red blinking lights on the floodlight towers** at dusk and night (the city towers and landmarks already had them since v8.28); steady under Reduced motion. `src/scenery/skylife.js`.
+- **A warm city glow on the horizon at night** behind the skyline, stronger for bigger cities, hidden in rain. One draw call. `src/scenery/skylife.js`.
+- **Faint floodlight beams** from each tower head toward the pitch at dusk and night; desktop only (hidden with `touch-only`). One draw call. `dressBeams` in `src/stadium/grounddress.js`.
+- **Ball-tracking line after a bowled or an lbw:** the last-ball replay (`R`, and the automatic wicket replay) draws a thin blue line from release to the stumps (bowled) or to the pad (lbw); an lbw then continues it in amber along its last stretch to the stump plane. Built from the replay ring's recorded ball positions only (`src/camera/replaytrail.js`, pure, tested; drawing in `src/game/view/replaytrail.js`, one tube mesh built when the replay starts and removed when it ends). Test aid: `__cricket.dbg.trailHow = 'lbw'` forces it on any ball.
+- **Colour-blind cues (always on):** every shot class has its own marker shape on the wagon wheel, pitch map and legend (dot ring, run disc, four square, six diamond, wicket cross; dot lines are dashed), and the release meter's good zone is outlined and the perfect zone striped with pale edges, so neither depends on telling green from gold. `markSVG` in `src/hud/charts.js`; CSS in `index.html`.
+- **Housekeeping:** `padcheck` now runs in the CI phone job; the `floodshadows` switch is gone (he confirmed the extra night shadows in hand-play); `HANDOFF.md` trimmed and the long version kept in `docs/archive/HANDOFF_2026-12-21_before_v9.7.md`; stale test counts dropped; `docs/HANDPLAY_v9.7.md` and a refreshed `docs/PLAYTEST.md`. The merged branch `feat/v9.6-polish` is deleted; `docs/touch-design-v8.35.md`, `docs/touch-layouts-v8.35.html` and the superseded `docs/venue-profile-v8.26.md` moved to `docs/archive/`.
+- **Tests:** 755 (`test/replaytrail.test.js`, new chart-shape tests).
+- **Not verified:** how any of it looks in play on his Mac (frames were taken on software GL); the beams and glow on the real M2; phones (beams are off there); the ball-tracking line on a real bowled and lbw (checked with the forced test hook on an ordinary ball and by unit tests); the smoke run, determinism and phone pass (CI runs them on the PR).
+
 ## v9.6.0: Polish, part two (2026-12-21, branch `feat/v9.6-polish`; merged after the release docs)
 **Display only: the sim, replays and share links are untouched; the 15 fingerprints are identical.** Cutscene upgrades, the new-batter walk-on and key remapping moved to v9.7 (Sego, 2026-12-21).
 
@@ -108,7 +121,7 @@ Display only: **sim-neutral, all 15 fingerprints identical.** The last v8.x rele
 - Docs: version series moves to v9.x; the roadmap in `PROJECT_STATE.md` is rewritten (v9.0 share links and daily seed, v9.1 touch polish, v9.2 playtests, v9.3 gamepad).
 
 ## v8.36.0: Casual touch controls (2026-12-17)
-Phones can now play a match: **Casual**, landscape only. Built from `docs/touch-design-v8.35.md`. **Sim-neutral for the keyboard:** the keyboard path is unchanged and all 15 fingerprints are identical (no touch entry appears in them).
+Phones can now play a match: **Casual**, landscape only. Built from `docs/archive/touch-design-v8.35.md`. **Sim-neutral for the keyboard:** the keyboard path is unchanged and all 15 fingerprints are identical (no touch entry appears in them).
 
 ### Batting
 - **Tap** the pitch view to swing (the game picks the shot from the ball). **Swipe left or right** to aim (the same as A and D; the Broadcast camera mirror applies, because touch goes through `heldKeyOf`). **Swipe up**, alone or with a side, to loft (the same as W). **Hold Defend** (bottom left) and tap to defend (the same as S). Advance is not in Casual.

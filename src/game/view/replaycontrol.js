@@ -7,6 +7,7 @@ import { drawScene } from './environment.js';
 import { noteError } from '../../core/bugreport.js';
 import { FLAG_HIT, FLAG_RELEASE, TAIL, advance, blend, bracket, firstFlagTime, replayStart } from '../../camera/replay.js';
 import * as THREE from 'three';
+import { disposeTrail, makeTrail, showTrail } from './replaytrail.js';
 import { hud } from '../hud/hud.js';
 import { fovForAspect, phoneZoom } from '../../camera/framing.js';
 import { Replayer, fingerprint, parseLog } from '../../core/eventlog.js';
@@ -80,6 +81,7 @@ function startBallReplayInner() {
     ring, nodes, restore, out: new Float32Array(ring.size), t: replayStart(ring), hold: 0,
     camPos: camera.position.clone(), camQuat: camera.quaternion.clone(), camFov: camera.fov,
     pos: new THREE.Vector3(), look: new THREE.Vector3(), wide: false, init: false,
+    trail: makeTrail(ring, nodes.indexOf(ballMesh), dbg.trailHow || S.replayHow), // v9.7: the ball-tracking line after a bowled or an lbw
   };
   document.body.classList.add('ballreplay');
   hud.banner.classList.remove('show');
@@ -88,6 +90,7 @@ function startBallReplayInner() {
 function squareUp(o) { if (Math.abs(o.rotation.x) < 0.01 && Math.abs(o.rotation.z) < 0.01) return; _fwd.set(0, 0, 1).applyQuaternion(o.quaternion); o.rotation.set(0, Math.atan2(_fwd.x, _fwd.z), 0); }
 export function endBallReplay() {
   if (!S.ballReplay) return;
+  disposeTrail(S.ballReplay.trail);
   applyNodes(S.ballReplay.nodes, S.ballReplay.restore);
   // v8.7.4: restoring a pose writes a quaternion, and three.js turns that back into Euler angles as (pi, y, pi) for any heading past 90 degrees; the game then sets
   // `rotation.y` alone, so the keeper and slips (facing the bowler, 180 degrees) faced the wrong way after every replay or review. Put the figures back to a plain yaw.
@@ -107,6 +110,7 @@ export function stepBallReplay(rdt, draw) {
   const bk = bracket(ring, br.t);
   blend(br.out, ring.frame(bk.a), ring.frame(bk.b), bk.u);
   applyNodes(br.nodes, br.out);
+  showTrail(br.trail, br.t);
   // camera: the Broadcast home view, then the wide shot after the bat meets the ball
   const hitT = firstFlagTime(ring, FLAG_HIT);
   const wide = hitT !== null && br.t >= hitT + CUT_DELAY;
