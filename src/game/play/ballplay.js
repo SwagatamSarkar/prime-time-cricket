@@ -84,6 +84,7 @@ export function finishDelivery(o0) {
   fxr.stopTrail();
   if (S.runLog) { S.runLog.ball(ballRecord(o)); if (!S.replaying) saveRunLog(null); }
   S.resultPending = o;
+  S.replayHow = o.how || null; // v9.7: what the replay's ball-tracking line is drawn for (view only)
   S.autoReplayPending = !S.practiceOn && !S.simming && !S.replaying && !dbg.noRender && worthReplaying(o);
   setState('result');
   S.stateTime = 0;

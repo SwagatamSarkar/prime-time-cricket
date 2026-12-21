@@ -384,8 +384,9 @@
     .bp-meter { margin-top: 10px; }
     .mtrack { position: relative; height: 10px; border-radius: 8px; background: rgba(255,255,255,0.14); overflow: hidden; }
     #mGood, #mPerfect { position: absolute; top: 0; bottom: 0; }
-    #mGood { background: rgba(95,240,160,0.45); }
-    #mPerfect { background: rgba(255,210,63,0.9); }
+    /* v9.7 colour-blind cue: the good zone is outlined, the perfect zone is striped with pale edges, so the zones read without telling green from gold */
+    #mGood { background: rgba(95,240,160,0.45); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.55); }
+    #mPerfect { background: repeating-linear-gradient(135deg, rgba(255,210,63,0.95) 0 4px, rgba(120,84,0,0.95) 4px 7px); border-left: 2px solid #fff; border-right: 2px solid #fff; box-sizing: border-box; }
     #mDot { position: absolute; top: -1px; bottom: -1px; width: 6px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 8px #fff; }
     .mlab { display: flex; justify-content: space-between; font-size: 11px; opacity: 0.7; margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
     .mlab kbd { font-size: 10px; text-transform: none; }
