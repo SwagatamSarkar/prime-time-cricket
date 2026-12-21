@@ -214,7 +214,8 @@ export const farStumps = makeStumps(BOWL_Z);
 export const stumpSets = [nearStumps, farStumps];
 // ---------------------------------------------------------------- people
 export const SPOT_NEAR = new THREE.Vector3(STANCE_X, 0, 9.7);        // striker's stance
-export const SPOT_FAR = new THREE.Vector3(-1.55, 0, BOWL_Z + 1.1);   // non-striker's spot at the bowler's end
+export const NON_SIDE_X = 1.55; // v9.6: the non-striker stands this far to the side of the stumps; which side comes from the bowler's release (placeRoles)
+export const SPOT_FAR = new THREE.Vector3(-NON_SIDE_X, 0, BOWL_Z + 1.1);   // non-striker's spot at the bowler's end
 export const batters = [createBatter(scene), createBatter(scene)];
 S.strikerRig = batters[0], S.nonRig = batters[1];
 export const bowlerAnim = createBowler(scene);

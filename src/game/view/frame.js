@@ -1,7 +1,7 @@
 // Split out of main.js (v8.32): the per-frame steps the loop calls.
 import { S } from '../state.js';
 import { beginOverBreak, endOverBreak, endReady, goReady } from '../flow/matchflow.js';
-import { ADVANCE, BOWLER_RELEASE, PHYS_DT, READY_AUTO, SPOT_NEAR, SWING_TIME, allFielders, ball, ballMesh, ballVec, batterLook, blob, bowler, bowlerAnim, bowlerStart, centreLook, challengeNow, dbg, farLook, fxr, innings, keeper, resultTimeNow, runners, showBanner, smooth01, sound, tickBanner, umpire } from '../context.js';
+import { ADVANCE, BOWLER_RELEASE, PHYS_DT, READY_AUTO, SPOT_FAR, SPOT_NEAR, SWING_TIME, allFielders, ball, ballMesh, ballVec, batterLook, blob, bowler, bowlerAnim, bowlerStart, centreLook, challengeNow, dbg, farLook, fxr, innings, keeper, resultTimeNow, runners, showBanner, smooth01, sound, tickBanner, umpire } from '../context.js';
 import { BAT_Z, stepBall } from '../../ball/physics.js';
 import { liveState, setState } from '../flow/session.js';
 import { $, hud } from '../hud/hud.js';
@@ -103,6 +103,7 @@ export function stepActors(dt) {
     ball: inPlay ? ballVec : null,
     look: celebrating ? centreLook : (S.strikerRig.root.position.z > 0 ? farLook : batterLook),
   });
+  if (!runners.active && S.nonRig.root.visible && Math.abs(S.nonRig.root.position.z - SPOT_FAR.z) < 0.05) S.nonRig.root.position.x += (SPOT_FAR.x - S.nonRig.root.position.x) * (1 - Math.exp(-dt * 2.5)); // v9.6: side-step to the side away from the bowler
   S.nonRig.update(dt, { look: celebrating ? centreLook : (S.nonRig.root.position.z > 0 ? farLook : batterLook) });
   updateRunners(dt);
 

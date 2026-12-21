@@ -1,7 +1,8 @@
 // Split out of main.js (v8.32): starting a match, setting the two sides and settings.
 import { newTally } from '../../match/boundaryrate.js';
 import { S } from '../state.js';
-import { SPOT_FAR, SPOT_NEAR, WICKETS, aiCaptain, allFielders, batters, bowlerAnim, dbg, fielders, innings, keeper, learnOn, lefty, ppNow, ppOff, recorder, shotMem } from '../context.js';
+import { nonStrikerX } from '../../match/nonside.js';
+import { BOWLER_RELEASE, NON_SIDE_X, SPOT_FAR, SPOT_NEAR, WICKETS, aiCaptain, allFielders, batters, bowlerAnim, dbg, fielders, innings, keeper, learnOn, lefty, ppNow, ppOff, recorder, shotMem } from '../context.js';
 import { autoPreset, fieldSetting } from '../../fielding/fielding.js';
 import { tuneField } from '../../fielding/fieldplan.js';
 import { mirrorField } from '../../players/hand.js';
@@ -90,7 +91,13 @@ export function placeRoles() {
   S.strikerRig.setStance(SPOT_NEAR.x, SPOT_NEAR.z);
   S.strikerRig.reset('stance');
   S.nonRig.reset('rest');
+  // v9.6: the non-striker stands on the other side of the stumps from the bowler's release (a left-armer over the wicket and a right-armer round it
+  // used to put both on the same side). He keeps his current x if he is already at that end and the frame step slides him across; V8OFF=nonside restores the fixed spot.
+  const here = S.nonRig.root.visible && Math.abs(S.nonRig.root.position.z - SPOT_FAR.z) < 0.5 ? S.nonRig.root.position.x : null;
+  SPOT_FAR.x = dbg.v8off && dbg.v8off.nonside ? -NON_SIDE_X : nonStrikerX(BOWLER_RELEASE.x, NON_SIDE_X);
+  dbg.nonSide = { releaseX: BOWLER_RELEASE.x, spotX: SPOT_FAR.x }; // debugging aid: tools check the two are on opposite sides
   S.nonRig.root.position.copy(SPOT_FAR);
+  if (here !== null && !(dbg.v8off && dbg.v8off.nonside)) S.nonRig.root.position.x = here;
   S.nonRig.root.rotation.y = 0;
   S.nonRig.root.visible = !!S.curNon;
 }
