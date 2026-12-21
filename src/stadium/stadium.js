@@ -7,7 +7,7 @@ import { createBackdrop } from '../scenery/backdrop.js';
 import { createSkyLife } from '../scenery/skylife.js';
 import { bowlLayout } from './groundprofile.js';
 import { roofTint, standShadow, underRoofShade } from '../render/depth.js';
-import { dressBowl, dressRoof, dressTowers, dressScreenFrame, dressForeground, roofMaterials, roofUnderside, roofLip, buildPavilion, buildClubhouse, buildClockTower, buildBoards, buildSightscreens, FLAG_TIME } from './grounddress.js';
+import { dressBowl, dressRoof, dressTowers, dressScreenFrame, dressForeground, roofMaterials, roofUnderside, roofLip, buildPavilion, buildClubhouse, buildClockTower, buildBoards, buildSightscreens, dressRim, dressBeams, FLAG_TIME } from './grounddress.js';
 import * as THREE from 'three';
 import { WEATHER, weatherLook, RAIN, rainField, rainCount, rainStep } from '../weather/weather.js';
 
@@ -156,6 +156,7 @@ export function createStadium(scene, { boundary = 62, sun, hemi, seed = 7, shape
     root.add(pil);
   }
   const roofTopH = roofDress ? roofDress.roofTopH : shape.roof === 'none' ? topH + 1 : topH + 4.2 + 2.2;
+  if (layout && !rural) dressRim(root, { r: roofDress ? roofDress.roofOuter - 1.2 : outerR - 0.8, y: roofTopH - (roofDress ? 0.4 : 1), count: 14, startDeg: 7 }); // v9.7: flags and bunting round the rim (3 draw calls)
 
   // v7.2: one landmark per venue feature
   if (shape.extra === 'palms' && (flat || !skyline)) { // v8.14: the backdrop plants the trees; this ring is only for ?flat
@@ -403,6 +404,7 @@ export function createStadium(scene, { boundary = 62, sun, hemi, seed = 7, shape
   const sightMat = new THREE.MeshLambertMaterial({ color: 0xf2f2ee });
   buildSightscreens(root, { boundary, sightMat, frameHex: profile ? profile.sightFrame : 0x2a2f36 });
 
+  const beams = layout && towers.length ? dressBeams(root, towers) : null; // v9.7: faint light beams from the floodlight heads
   if (layout) { // v8.10: the signature building, and the things around the field
     const cut = dressed.cut;
     if (cut) {
@@ -535,7 +537,7 @@ export function createStadium(scene, { boundary = 62, sun, hemi, seed = 7, shape
   // v7.6: the host city's skyline and signature landmarks, from a plan (src/scenery/skyline.js)
   const backdrop = skyline && !new URLSearchParams(location.search).has('plain') ? createBackdrop(skyline, { layered: !flat, paleFar: !!profile }) : null; // ?plain: no scenery, for isolating freezes
   if (backdrop) root.add(backdrop.group);
-  const skylife = backdrop && !flat ? createSkyLife(skyline, venueId) : null; // v8.28: birds, an aircraft or blimp, boats, ring-road cars, aviation lights (off with ?flat and ?plain)
+  const skylife = backdrop && !flat ? createSkyLife(skyline, venueId, towers.map((t) => ({ x: t.x, y: t.H + 9, z: t.z }))) : null; // v8.28: birds, an aircraft or blimp, boats, ring-road cars, aviation lights (off with ?flat and ?plain)
   if (skylife) root.add(skylife.group);
 
   const starGeo = new THREE.BufferGeometry();
@@ -722,6 +724,7 @@ export function createStadium(scene, { boundary = 62, sun, hemi, seed = 7, shape
     rainOn = rainCount(L.rain); rain.visible = rainOn > 0; rain.material.opacity = 0.32 * (1 - 0.5 * T.night);
     for (const t of towers) { for (const m of (t.mats || [t.mat])) m.color.setScalar(0.3 + 0.9 * T.glow); t.halo.material.opacity = 0.75 * T.glow * T.glow; }
     if (dressed) { dressed.glowMat.color.setScalar(0.16 + 0.84 * T.night).multiply(new THREE.Color(1.0, 0.82, 0.5)); }
+    if (beams) { const b = Math.max(0, T.glow - 0.2) * 0.07 * (document.body.classList.contains('touch-only') ? 0 : 1); beams.material.opacity = b; beams.visible = b > 0.003; }
     for (const s of floods) s.intensity = T.flood * (T.floodK || 1.1); // v8.10: at night the towers fill less, so the key light's shadows read
     U.uNight.value = T.night;
     const sunScale = T.sun ? L.sun / T.sun : 1; // how much the weather dims the sun

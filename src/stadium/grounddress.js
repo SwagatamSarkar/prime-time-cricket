@@ -262,15 +262,70 @@ const clockFace = (r, mat, rimMat) => { const g = new THREE.Group(); const f = n
 
 /** v8.28: the pavilion flag's clock. stadium.update adds the frame's dt to it (not under Reduced motion); the wave is in the vertex shader, so it costs no extra draw call. */
 export const FLAG_TIME = { value: 0 };
-function flagMaterial() {
-  const m = new THREE.MeshLambertMaterial({ color: 0xc8202b, side: THREE.DoubleSide });
+function flagMaterial(vertexTint = false) {
+  const m = new THREE.MeshLambertMaterial({ color: vertexTint ? 0xffffff : 0xc8202b, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uFlagT = FLAG_TIME;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uFlagT;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat fk = clamp((position.x + 1.1) / 2.2, 0.0, 1.0);\ntransformed.z += sin(position.x * 4.2 - uFlagT * 5.0) * 0.22 * fk;\ntransformed.y += sin(position.x * 3.1 - uFlagT * 3.4 + 1.3) * 0.05 * fk;');
   };
-  m.customProgramCacheKey = () => 'pavilion-flag';
+  m.customProgramCacheKey = () => (vertexTint ? 'rim-flag' : 'pavilion-flag');
   return m;
+}
+
+/** v9.7: faint light beams from each floodlight head toward the pitch, one merged additive mesh (one draw call). Bright at the lamp, fading to nothing; stadium.setTime sets the opacity from the night factor. */
+export function dressBeams(root, towers) {
+  const pos = [], col = [], idx = [], SIDES = 10;
+  towers.forEach((t, k) => {
+    const A = new THREE.Vector3(t.x, t.H + 2.4, t.z), T = new THREE.Vector3(0, 0, 0), D = T.clone().sub(A), C = A.clone().addScaledVector(D, 0.8);
+    const side = new THREE.Vector3(-D.z, 0, D.x).normalize(), up = D.clone().cross(side).normalize(), R = 11;
+    const base = k * (SIDES + 1);
+    pos.push(A.x, A.y, A.z); col.push(1, 1, 1);
+    for (let i = 0; i < SIDES; i++) {
+      const a = (i / SIDES) * TAU, v = C.clone().addScaledVector(side, Math.cos(a) * R).addScaledVector(up, Math.sin(a) * R);
+      pos.push(v.x, v.y, v.z); col.push(0, 0, 0);
+      idx.push(base, base + 1 + i, base + 1 + ((i + 1) % SIDES));
+    }
+  });
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xfff0d0, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+  m.frustumCulled = false; m.renderOrder = 2; m.visible = false; m.name = 'flood-beams'; root.add(m);
+  return m;
+}
+
+/** v9.7: flags and bunting round the stand rim. Poles are one instanced mesh, the flags another (same wave shader as the pavilion flag, per-instance colour), and the pennant strings between the pole tops one merged mesh. Three draw calls; never casts a shadow. */
+export function dressRim(root, { r, y, count = 14, startDeg = 0 }) {
+  const cols = [0xc8202b, 0xf5f2ea, 0xe0b040, 0x2d62a8], c = new THREE.Color();
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pv = new THREE.Vector3(), sv = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0);
+  const PH = 7; // pole height above the rim
+  const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.12, PH, 5).translate(0, PH / 2, 0), lam(0xd8dce0), count);
+  const flags = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.2, 1.3, 10, 2), flagMaterial(true), count);
+  const tops = [];
+  for (let i = 0; i < count; i++) {
+    const a = (startDeg * Math.PI) / 180 + (i / count) * TAU, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    poles.setMatrixAt(i, m4.compose(pv.set(x, y, z), q.identity(), sv));
+    // the flag streams away from the pole, tangent to the rim, its hoist edge on the pole (the plane's local x runs -1.1..1.1)
+    q.setFromAxisAngle(Y, Math.atan2(Math.cos(a), Math.sin(a)) - Math.PI / 2 + (i % 2 ? Math.PI : 0));
+    flags.setMatrixAt(i, m4.compose(pv.set(x - Math.sin(a) * 1.1 * (i % 2 ? -1 : 1), y + PH - 0.8, z + Math.cos(a) * 1.1 * (i % 2 ? -1 : 1)), q, sv));
+    flags.setColorAt(i, c.setHex(cols[i % cols.length]));
+    tops.push({ x, y: y + PH - 0.3, z });
+  }
+  poles.instanceMatrix.needsUpdate = flags.instanceMatrix.needsUpdate = true; flags.instanceColor.needsUpdate = true;
+  poles.frustumCulled = flags.frustumCulled = false;
+  // pennants hung in a shallow sag between neighbouring pole tops
+  const pos = [], col = [], N = 34, w = 0.5, hgt = 1.1;
+  for (let i = 0; i < count; i++) {
+    const A = tops[i], B = tops[(i + 1) % count];
+    for (let k = 0; k < N; k++) {
+      const u = (k + 0.5) / N, x = A.x + (B.x - A.x) * u, z = A.z + (B.z - A.z) * u, yy = A.y - 2.6 * Math.sin(u * Math.PI);
+      const tx = (B.x - A.x), tz = (B.z - A.z), L = Math.hypot(tx, tz) || 1, dx = (tx / L) * w, dz = (tz / L) * w;
+      pos.push(x - dx, yy, z - dz, x + dx, yy, z + dz, x, yy - hgt, z); c.setHex(cols[(k + i) % cols.length]); for (let j = 0; j < 3; j++) col.push(c.r, c.g, c.b);
+    }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const string = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); string.frustumCulled = false;
+  const g = new THREE.Group(); g.name = 'rim-flags'; g.add(poles, flags, string); root.add(g);
+  return g;
 }
 
 /** London: a long Victorian pavilion with a brick ground floor, a white balcony storey, a gabled slate roof, end turrets, a clock gable and a flag. */
