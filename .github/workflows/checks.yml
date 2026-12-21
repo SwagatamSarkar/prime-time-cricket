@@ -120,6 +120,8 @@ jobs:
         run: mkdir -p phone-shots && node tools/mobile.cjs
         env:
           OUT: phone-shots
+      - name: Xbox pad check (fake pad: menu, pause, help)
+        run: node tools/padcheck.cjs
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

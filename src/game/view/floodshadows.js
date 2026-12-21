@@ -14,7 +14,7 @@ const dummy = new THREE.Object3D(), figures = () => [...allFielders.map((f) => f
 
 export function updateFloodShadows() {
   const night = S.stadium ? (scene.userData.nightFactor || 0) : 0;
-  const a = dbg.v8off && dbg.v8off.floodshadows ? 0 : floodAlpha(night, { mobile: gpuInfo.mobile || document.body.classList.contains('touch-only'), tier: S.tier });
+  const a = floodAlpha(night, { mobile: gpuInfo.mobile || document.body.classList.contains('touch-only'), tier: S.tier });
   if (a <= 0 || dbg.noRender) { mesh.visible = false; return; }
   const towers = extraTowers(S.stadium.floodTowers, { x: sunDir.x, z: sunDir.z });
   let n = 0;
