@@ -1,7 +1,7 @@
 # Project State: Prime Time Cricket
 
-**Current version:** v9.4.0 "Tuning" on `feat/v9.4-ai-tuning` (not merged; AI batting harder and more realistic, AI pace bowlers land more good-length balls; hand-play owed, `docs/HANDPLAY_v9.4.md`; see `CHANGELOG.md`). `main` is v9.3.0 (merged 2026-12-18: phone scoreboard strip, PR checks, new tools). The polish roadmap moved to v9.5 (Sego, 2026-12-18) and is below. Live build: https://swagatamsarkar.github.io/prime-time-cricket/
-**Last updated:** 2026-12-17. Current state and working rules are in `HANDOFF.md`; this file holds the architecture and the roadmap. Shipped phases are in `docs/archive/` (`ROADMAP_shipped_phases.md`, `TRIMMED_2026-12-15.md`).
+**Current version:** v9.6.0 "Polish, part two" on `feat/v9.6-polish` (all built and pushed; merges to `main` after the release docs; hand-play list `docs/HANDPLAY_v9.6.md`; see `CHANGELOG.md`). `main` is v9.5.0 (PR #52, merged 2026-12-20). v9.6 holds secondary motion, the High-tier screen finish, warm night windows and ground depth, floodlit landmarks, the non-striker side fix and Sego's patch fixes. Cutscenes, the new-batter walk-on and key remapping are v9.7. Live build: https://swagatamsarkar.github.io/prime-time-cricket/
+**Last updated:** 2026-12-21. Current state and working rules are in `HANDOFF.md`; this file holds the architecture and the roadmap. Shipped phases are in `docs/archive/` (`ROADMAP_shipped_phases.md`, `TRIMMED_2026-12-15.md`).
 **Goal:** Stylized 3D arcade cricket for personal play, browser-based (Vite + Three.js), because Xbox store cricket games are poorly reviewed. PC first; touch controls for phones are on the roadmap (item 19), and the rest of the iOS track (v12, v13) comes later.
 **Owner:** Sego. A hobby project, all rights reserved (`LICENSE`). All players are fictional; no real names, likenesses or logos.
 
@@ -145,8 +145,10 @@ v5 design decisions:
 | v1 to v8.33 | Prototype through match depth, venues, players, look pass, the shot audit, the `main.js` split, landmarks, moving life, player styles, and v8.33 tournaments (shipped phases: `docs/archive/`) | Shipped (hand-play still owed for parts) |
 | v9 | Presentation: highlights, replay extensions, venue graphics | Planned |
 | v9.4 | Tuning: AI batting harder and more realistic on Medium, Hard a real step up (three levels kept) | Merged 2026-12-19 (PR #51), hand-play owed |
-| v9.5 | Polish, cheapest first: impact feel, sound, ball, grass flecks, night shadows, best stand, Whites kit (secondary motion, screen finish, skyline, cutscenes moved to v9.6) | Built on `feat/v9.5-polish`, PR and hand-play owed |
-| v9.9 | High quality tier | Planned |
+| v9.5 | Polish, cheapest first: impact feel, sound, ball, grass flecks, night shadows, best stand, Whites kit | Merged 2026-12-20 (PR #52); night shadows and Whites hand-played 2026-12-21, the rest owed |
+| v9.6 | Polish, part two: secondary motion, High-tier screen finish (split-tone, light Broadcast depth of field), warm night windows, baked AO, shadows for players and ball only, floodlit landmarks, non-striker side, patch fixes, banner | Built on `feat/v9.6-polish`; merges after the docs; hand-play list `docs/HANDPLAY_v9.6.md` |
+| v9.7 | Cutscene upgrades (walk-on for new batters, match-end card with a player of the match, then wicket, milestone and toss beats), key remapping | Planned |
+| v9.9 | High quality tier (v9.6 already gave High its screen finish; the rest later) | Partly done |
 | v10 | Modes and input | Partly in "Next items" |
 | v11 to v13 | Touch, iOS web app, native iOS | Minimal touch pulled forward (item 19); the rest later |
 

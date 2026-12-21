@@ -33,7 +33,8 @@
 - **80 fictional grounds in 30 countries**, each with its own stadium and skyline: mountains, harbours, lighthouses, towers and more.
 - **A living sky:** birds, aircraft or a blimp, boats and road traffic; day, dusk and night, with weather.
 - **TV presentation:** venue and line-up cards, replays, wagon wheel and pitch map, commentary ticker and crowd audio.
-- **Players with their own habits:** different stances, follow-throughs, running styles, builds and kit.
+- **Players with their own habits:** different stances, follow-throughs, running styles, builds and kit, and a little overshoot and shirt flutter as they move.
+- **A finer night and skyline:** warm lit windows and floodlit landmarks at night on every ground; on the High quality tier (desktop) also warmer sunlight, cooler shadows and a light blur on the far skyline in wide shots.
 
 ### Made from code
 - Players, stadiums, crowd, skylines, kit and sound are all generated in code. No third-party model or sound file ships.
