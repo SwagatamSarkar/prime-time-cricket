@@ -1,7 +1,7 @@
 # Project State: Prime Time Cricket
 
-**Current version:** v9.7.0 "Polish, part three" on `feat/v9.7-polish` (built and pushed; merges to `main` by Sego's PR, then the repo is tagged `v9.7.0`; hand-play list `docs/HANDPLAY_v9.7.md`; see `CHANGELOG.md`). `main` is v9.6.0 (PR #53). **Freeze after v9.7 (Sego, 2026-12-21):** no new features while he hand-plays and friends try it; cutscenes (item 12) and key remapping are v9.8 candidates only if feedback asks. Live build: https://swagatamsarkar.github.io/prime-time-cricket/
-**Last updated:** 2026-12-21 (v9.7.0, freeze). Current state and working rules are in `HANDOFF.md`; this file holds the architecture and the roadmap. Shipped phases are in `docs/archive/` (`ROADMAP_shipped_phases.md`, `TRIMMED_2026-12-15.md`).
+**Current version:** v9.7.0 "Polish, part three" (merged to `main` as PR #54 and tagged `v9.7.0`; hand-play list `docs/HANDPLAY_v9.7.md`; see `CHANGELOG.md`). Portrait play (display only, PR #55) is on `main` after it, unreleased, not yet checked on a real phone. **Freeze after v9.7 (Sego, 2026-12-21):** no new features while he hand-plays and friends try it; cutscenes (item 12) and key remapping are v9.8 candidates only if feedback asks. Live build: https://swagatamsarkar.github.io/prime-time-cricket/
+**Last updated:** 2026-12-24 (v9.7.0 plus portrait play, freeze). Current state and working rules are in `HANDOFF.md`; this file holds the architecture and the roadmap. Shipped phases are in `docs/archive/` (`ROADMAP_shipped_phases.md`, `TRIMMED_2026-12-15.md`).
 **Goal:** Stylized 3D arcade cricket for personal play, browser-based (Vite + Three.js), because Xbox store cricket games are poorly reviewed. PC first; touch controls for phones are on the roadmap (item 19), and the rest of the iOS track (v12, v13) comes later.
 **Owner:** Sego. A hobby project, all rights reserved (`LICENSE`). All players are fictional; no real names, likenesses or logos.
 
@@ -134,7 +134,7 @@ v5 design decisions:
 - The chasing AI does not visibly slog at the end.
 - Balance, feel and most looks are only approved by Sego's hand-play; bots cannot do it. Audio mix is untuned.
 - Frame rate: one short M2 reading (Kolkata, Standard, 60 fps).
-- Awards and player stats do not exist for tournaments; a tied knockout you play is given a winner from the tournament seed unless the match plays its own super over. Keyboard on laptops and Casual touch controls on phones (v8.36, landscape; not yet hand-played on a real phone); no gamepad until v9.2. Weather is drawn but there is no wet pitch, rain sound, rain delay or DLS.
+- Awards and player stats do not exist for tournaments; a tied knockout you play is given a winner from the tournament seed unless the match plays its own super over. Keyboard on laptops and Casual touch controls on phones (v8.36; landscape, and portrait since the unreleased portrait play; not yet hand-played on a real phone); no gamepad until v9.2. Weather is drawn but there is no wet pitch, rain sound, rain delay or DLS.
 - New batters pop in (no walk-on; parked with the cutscene work, a v9.8 candidate). Partnerships are tracked (`src/match/partnership.js`, v8.3) and shown during play; the best stand is not on the result card yet (planned for v9.5, after the laptop extras).
 - Gaps found by the Lara 2005 comparison (`docs/reviews/2026-12-18-lara-comparison.md`): crowd figures have no heads, shoulders or empty seats; stadium structure (stairways, columns, roof trusses, a landmark per ground) is thin; player look (small heads, no real helmets, stiff fielder and batter animation, no sleeve, trouser or number detail); audio and commentary (text ticker only, no appeal or umpire sounds, richer chants missing, mix untuned); no local multiplayer; the High quality tier equals Standard.
 - The Cricsheet data licence was not verified: do not ship real-player data without checking.
@@ -147,7 +147,7 @@ v5 design decisions:
 | v9.4 | Tuning: AI batting harder and more realistic on Medium, Hard a real step up (three levels kept) | Merged 2026-12-19 (PR #51), hand-play owed |
 | v9.5 | Polish, cheapest first: impact feel, sound, ball, grass flecks, night shadows, best stand, Whites kit | Merged 2026-12-20 (PR #52); night shadows and Whites hand-played 2026-12-21, the rest owed |
 | v9.6 | Polish, part two: secondary motion, High-tier screen finish (split-tone, light Broadcast depth of field), warm night windows, baked AO, shadows for players and ball only, floodlit landmarks, non-striker side, patch fixes, banner | Built on `feat/v9.6-polish`; merges after the docs; hand-play list `docs/HANDPLAY_v9.6.md` |
-| v9.7 | Polish, part three: flags and bunting, tower lights, city glow, floodlight beams, ball tracking after bowled and lbw, colour-blind cues, housekeeping (the last release before a freeze) | Built on `feat/v9.7-polish`; hand-play list `docs/HANDPLAY_v9.7.md` |
+| v9.7 | Polish, part three: flags and bunting, tower lights, city glow, floodlight beams, ball tracking after bowled and lbw, colour-blind cues, housekeeping (the last release before a freeze) | Merged (PR #54), tagged `v9.7.0`; hand-play list `docs/HANDPLAY_v9.7.md`. Portrait play (display only, PR #55) followed, unreleased |
 | v9.8 | Cutscene upgrades (walk-on for new batters, match-end card with a player of the match, then wicket, milestone and toss beats), key remapping | Parked behind the freeze: only if feedback asks |
 | v9.9 | High quality tier (v9.6 already gave High its screen finish; the rest later) | Partly done |
 | v10 | Modes and input | Partly in "Next items" |
@@ -349,7 +349,7 @@ Selling is out of scope (Sego), so presentation is the biggest score gap (6 of 1
 - [ ] Touch batting: tap to swing; hold buttons or drag for loft, aim leg/off, defend and step out
 - [ ] Touch bowling and toss: the existing buttons already work; add swipe on the pitch to move the target marker
 - [ ] Responsive HUD and menus for short landscape screens (the v5 bowling panel and result card need compact layouts), `viewport-fit=cover` and safe-area insets so nothing hides under the notch or home bar
-- [ ] Landscape-first; show a "rotate your device" prompt in portrait
+- [x] Landscape-first (superseded: the rotate prompt was removed and portrait is playable, display only, PR #55)
 - [ ] Stop browser gestures from interfering: no double-tap zoom, no pinch zoom, no pull-to-refresh or rubber-banding (`touch-action`, `overscroll-behavior`)
 - [ ] Quality tiers from the v7 setting with an automatic pick (cap pixel ratio, shadow map size, crowd count, fewer lights); auto-lower when frame rate drops
 - [ ] Pause on `visibilitychange` and when the device sleeps; resume audio after the first touch

@@ -37,7 +37,7 @@ Plain words are best: what you did, what you expected, what happened. Tell me:
 ## On a phone
 Phones play **Casual**: tap to swing, swipe to aim. Please tell me:
 - which **phone and browser** (for example iPhone 13, Safari) and the iOS or Android version;
-- that you held it **sideways** (landscape): upright, it asks you to rotate once a match starts;
+- whether you held it **sideways** (landscape) or **upright** (portrait): both play now, and upright is new and least tested, so say which and whether anything overlapped or was cut off;
 - **how smooth it was**: the frame rate if you can see it (press **L** with a keyboard), otherwise "smooth", "a bit choppy" or "slideshow", and **any lag** between a press and what happened;
 - whether **tapping and swiping** did what you meant (a swing that came late, a swipe that read as a tap, a shot that went the wrong way), and whether the players look big enough;
 - whether the menus and buttons fit the screen, and whether anything is cut off by the notch or the bottom bar.
