@@ -39,15 +39,10 @@
     #netspick .np-x { margin: 12px 0 0 auto; display: block; padding: 8px 14px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: #fff; font: 600 13px system-ui, sans-serif; cursor: pointer; }
     @media (max-width: 480px) { #netspick .np-row { grid-template-columns: 1fr; } }
     @media (max-height: 480px) { #netspick .np-box { padding: 12px 16px 10px; } #netspick p { margin-bottom: 8px; } #netspick .np-btn { padding: 10px 12px; } }
-    /* v8.34 phone basics: portrait play is blocked by a card (menus still work); the title says touch controls are not built yet */
-    #rotate { position: fixed; inset: 0; z-index: 90; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: rgba(8,18,14,0.96); color: #fff; font: 16px/1.5 system-ui, sans-serif; touch-action: none; }
-    body.rotate-needed #rotate { display: flex; }
-    #rotate b { font-size: 24px; } #rotate span { max-width: 360px; opacity: 0.85; }
-    #rotate .rot-ico { width: 64px; height: 40px; border: 4px solid #7be0a0; border-radius: 8px; animation: rotTurn 2.4s ease-in-out infinite; }
-    @keyframes rotTurn { 0%, 25% { transform: rotate(90deg); } 60%, 100% { transform: rotate(0deg); } }
     .panel { position: absolute; background: var(--glass); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; backdrop-filter: blur(4px); }
     body.in-menu #score, body.in-menu #controls, body.in-menu #timing, body.in-menu #banner,
     body.in-menu #cards, body.in-menu #lower, body.in-menu #bowlpanel, body.in-menu #bowlcard { display: none; }
+    body.in-menu #liveChart, body.in-menu #radar { display: none !important; } /* the shot chart stayed over the menu after quitting a match */
     body.cinematic #score, body.cinematic #controls, body.cinematic #timing, body.cinematic #banner,
     body.cinematic #cards, body.cinematic #lower, body.cinematic #delivery, body.cinematic #bowlcard, body.cinematic #hintkey, body.cinematic #bowlpanel { display: none; }
 
@@ -820,6 +815,12 @@
       body.touch-only #lower { left: calc(96px + var(--sal)); }
       body:has(#result.show) #liveChart, body:has(#overlay.show) #liveChart { display: none !important; }
     }
+    /* Landscape phones: keep Full, Pause and Menu off the result card and the nets panel (display only) */
+    @media (orientation: landscape) and (max-height: 480px) {
+      body.touch-only:has(#result.show) #touch .tbtn { display: none; }
+      body.touch-only #nets { top: calc(66px + var(--sat)); max-height: calc(100vh - 74px - var(--sat) - var(--sab)); }
+      body.touch-only #nethint { left: calc(222px + var(--sal)); right: calc(236px + var(--sar)); max-width: none; transform: none; text-align: center; }
+    }
 
     /* v8.36: Casual touch controls (phones: body.touch-only). The canvas fills the screen; only the controls respect the safe areas.
        The keyboard chrome goes, the batting cue (the ball marker is the cue on a phone) goes, the bowling panel shrinks to its release meter. */
@@ -881,6 +882,55 @@
       #cards .pcard, #bowlcard .pcard { font-size: 11px; gap: 8px; padding: 4px 8px 4px 12px; }
       #cards .nm, #bowlcard .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     }
+    /* Portrait phones and tablets (display only). Top: buttons, then the score. Bottom: controls, with the cards beside or above them. */
+    @media (orientation: portrait) {
+      body.touch-only:not(.in-menu) #topright { display: none; }
+      body.touch-only:not(.in-menu) #score { top: calc(66px + var(--sat)); min-width: 0; max-width: calc(100vw - 32px); }
+      body.touch-only #simbar { top: calc(214px + var(--sat)); }
+      body.touch-only #radar { top: calc(256px + var(--sat)); width: 96px; height: 96px; }
+      body.touch-only #tCoach, body.touch-only.t-aim #tCoach { top: calc(400px + var(--sat)); width: min(330px, 90vw); }
+      body.touch-only #cards { left: calc(100px + var(--sal)); right: calc(12px + var(--sar)); }
+      body.touch-only #bowlcard { right: calc(12px + var(--sar)); bottom: calc(88px + var(--sab)); }
+      body.touch-only #cards .pcard, body.touch-only #bowlcard .pcard { min-width: 0; width: 100%; box-sizing: border-box; font-size: 12px; }
+      body.touch-only.t-aim #bowlpanel { left: calc(12px + var(--sal)); right: calc(12px + var(--sar)); width: auto; transform: none; bottom: calc(184px + var(--sab)); }
+      body.touch-only.t-aim :is(#cards, #bowlcard, #lower) { display: none; }
+      body.touch-only #stance { display: none; }
+      body.touch-only #delivery { top: calc(258px + var(--sat)); left: auto; right: calc(16px + var(--sar)); transform: none; }
+      body.touch-only #banner .t { font-size: 40px; } body.touch-only #banner .s { font-size: 14px; }
+      body.touch-only #splash2 { max-width: 92vw; box-sizing: border-box; }
+      /* menu: the Day and Sound buttons get their own strip above the card, so the title no longer covers them */
+      body.touch-only.in-menu #topright { z-index: 70; top: calc(10px + var(--sat)); }
+      body.touch-only.in-menu #ver { display: none; }
+      body.touch-only .srow:not(.guide) { flex-direction: column; align-items: stretch; gap: 8px; }
+      body.touch-only .srow .seg { flex-wrap: wrap; align-self: flex-start; }
+      body.touch-only #menu { box-sizing: border-box; padding-top: calc(56px + var(--sat)); }
+      body.touch-only #menu .mwrap { max-height: calc(100vh - 62px - var(--sat)); max-height: calc(100dvh - 62px - var(--sat)); }
+      body.touch-only.ballreplay :is(#liveChart, #cards, #bowlcard, #lower, #radar, #score, #simbar, #delivery) { display: none !important; }
+      body.touch-only #replaytag { top: calc(66px + var(--sat)); gap: 8px; padding: 6px 14px; font-size: 18px; white-space: nowrap; }
+      body.touch-only #liveChart { bottom: calc(150px + var(--sab)); right: calc(12px + var(--sar)); }
+      body.touch-only:has(#liveChart.show) #lower { bottom: calc(330px + var(--sab)); }
+      body.touch-only.t-review :is(#liveChart, #lower) { display: none !important; }
+      body.touch-only .bcards { flex-direction: column; align-items: center; gap: 8px; bottom: 11%; }
+      body.touch-only .tcards:not(.bcards) { gap: 8px; padding: 0 8px; bottom: 11%; }
+      body.touch-only .tcard:has(.lineup) { width: calc(50% - 4px); box-sizing: border-box; padding: 8px 8px 6px; }
+      body.touch-only .tcard .h b { font-size: 17px; } body.touch-only .tcard .h { gap: 6px; }
+      body.touch-only .lineup li { gap: 4px; font-size: 11.5px; } body.touch-only .lineup li em { width: 26px; }
+      body.touch-only #wcard { box-sizing: border-box; }
+      body.touch-only.practice #score { display: none; }
+      body.touch-only #nethint { top: calc(66px + var(--sat)); max-width: 80vw; }
+      body.touch-only #nets { top: calc(168px + var(--sat)); left: calc(12px + var(--sal)); right: calc(12px + var(--sar)); width: auto; max-height: 26vh; overflow-y: auto; }
+      body.touch-only:has(#result.show) #liveChart { display: none !important; }
+      body.touch-only #rcard { margin-top: calc(66px + var(--sat)); max-height: calc(100vh - 90px - var(--sat) - var(--sab)); overflow-y: auto; }
+      body.touch-only #lower { max-width: calc(100vw - 32px); bottom: calc(150px + var(--sab)); }
+    }
+
+    /* Landscape phones: the Day and Sound buttons sat behind the home screen and could not be tapped. They take the empty end of the title row. */
+    @media (orientation: landscape) and (max-height: 520px) {
+      body.touch-only.in-menu:has(#menu[data-screen="home"]) #topright { z-index: 70; top: calc(10px + var(--sat)); }
+      body.touch-only.in-menu #ver { display: none; }
+      body.touch-only #menu[data-screen="home"] .tag { display: none; }
+    }
+
     /* v9.2: Xbox pad focus ring (menus and the ground picker) */
     body.pad-on .pad-focus { outline: 4px solid var(--accent, #7be0a0) !important; outline-offset: 3px; border-radius: 8px; box-shadow: 0 0 0 7px rgba(123,224,160,0.25); position: relative; z-index: 2; }
     /* v9.2: TV layout while a pad is in use: screens a step larger, 4% safe margins, hints name pad buttons (src/game/input/padlabels.js) */
@@ -897,7 +947,6 @@
 </head>
 <body>
   <div id="fade"></div>
-  <div id="rotate" role="alertdialog" aria-live="polite"><div class="rot-ico"></div><b>Rotate your device</b><span>Prime Time Cricket plays in landscape. Turn your phone sideways to carry on. The menus work either way.</span></div>
   <div id="perf" aria-hidden="true"></div>
   <div id="hud">
     <div id="score" class="panel">

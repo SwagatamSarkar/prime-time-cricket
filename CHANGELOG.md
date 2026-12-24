@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: portrait play (display only)
+- A phone held upright can now play: the rotate card is gone. Portrait HUD layout in `index.html`; a stacked DRS panel and portrait sizing for the replay badge and intro cards; a wider drawn view (`phoneDrawFov` in `src/camera/framing.js`). No sim code changed. Portrait CSS and the stacked DRS panel apply to `touch-only` only; desktop windows are unaffected. The shot chart and radar are now hidden over the menu.
+- Not verified: a real phone, touch feel, frame rate, a DRS review from real play (mock data only).
+
 ## v9.7.0: Polish, part three (2026-12-21, branch `feat/v9.7-polish`; the last release before a freeze)
 **Display only: the sim, replays and share links are untouched; the 15 fingerprints are unchanged (no sim code changed; not re-run).** Scope changed on 2026-12-21 (Sego): cutscenes and key remapping were moved on, and a set of cheap, visible items came in instead. After this release the game is frozen for settling: hand-play and friends' feedback first.
 

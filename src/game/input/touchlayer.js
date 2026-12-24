@@ -121,13 +121,13 @@ export function createTouchLayer() {
   const say = (text, key) => { if (seen(key)) return; mark(key); coach.textContent = text; coach.classList.add('show'); clearTimeout(coachTimer); coachTimer = setTimeout(() => coach.classList.remove('show'), 4500); };
   function sync() {
     const on = touchOn();
-    const ok = on && !S.paused && !S.helpOpen && !S.tutOpen && !S.simming && !S.rotateBlock;
+    const ok = on && !S.paused && !S.helpOpen && !S.tutOpen && !S.simming;
     const bat = ok && S.userBatting && (S.state === 'runup' || S.state === 'bowling');
     const aim = ok && S.state === 'aim';
     body.classList.toggle('t-bat', bat); body.classList.toggle('t-aim', aim);
     body.classList.toggle('t-bowl', ok && !S.userBatting && (S.state === 'aim' || S.state === 'runup' || S.state === 'bowling')); // v9.3: the one-line scoreboard strip while you bowl too
     body.classList.toggle('t-review', on && S.state === 'review' && !!S.drsRun && S.drsRun.phase === 'prompt' && !!S.drsRun.userSide);
-    body.classList.toggle('t-play', on && !S.rotateBlock && S.state !== 'menu' && !S.paused && !S.helpOpen && !S.tutOpen && !S.simming);
+    body.classList.toggle('t-play', on && S.state !== 'menu' && !S.paused && !S.helpOpen && !S.tutOpen && !S.simming);
     $('tDefend').classList.toggle('on', !!S.touchDefend);
     if (!on) return;
     if (bat) { say('Tap to swing. Swipe to aim, up to lift. Tap Defend to block the next ball.', COACH_BAT); $('tStance').textContent = { defend: 'Defend', attack: 'Attack' }[S.stance] || 'Balanced'; }
