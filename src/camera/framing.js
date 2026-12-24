@@ -34,6 +34,14 @@ export function phoneZoom(search = '') {
   return Number.isFinite(v) ? clamp(v, 0.5, 1) : PHONE_ZOOM;
 }
 
+// Portrait phones: the lens limits above leave a very narrow view across a tall screen, so the drawn picture is widened instead of
+// tightened. Draw time only, like PHONE_ZOOM: no camera position, no sim, no log.
+export const PORTRAIT_WIDEN = 1.2;
+export const PORTRAIT_FOV_MAX = 75;
+export function phoneDrawFov(fov, aspect, zoom = PHONE_ZOOM) {
+  return aspect < 1 ? Math.min(PORTRAIT_FOV_MAX, fov * PORTRAIT_WIDEN) : fov * zoom;
+}
+
 // Broadcast camera home position (behind the batter, above the stumps).
 export function homePosition() {
   return [0, HOME_HEIGHT, BAT_Z + HOME_BACK];

@@ -21,7 +21,7 @@ let el = null, cv = null;
 function ensure() {
   if (el) return;
   const st = document.createElement('style');
-  st.textContent = '#drs{position:fixed;left:50%;top:7%;transform:translateX(-50%);z-index:60;display:none;pointer-events:none;filter:drop-shadow(0 14px 40px rgba(0,0,0,.6))}#drs.open{display:block}#drs canvas{width:min(760px,92vw);aspect-ratio:16/9;border-radius:14px;border:1px solid rgba(255,255,255,.14);display:block}';
+  st.textContent = '#drs{position:fixed;left:50%;top:7%;transform:translateX(-50%);z-index:60;display:none;pointer-events:none;filter:drop-shadow(0 14px 40px rgba(0,0,0,.6))}#drs.open{display:block}@media (orientation:portrait){body.touch-only #drs{top:calc(70px + env(safe-area-inset-top,0px))}body.touch-only #drs canvas{width:auto;max-width:min(540px,94vw);max-height:calc(100vh - 90px)}}#drs canvas{width:min(760px,92vw);aspect-ratio:16/9;border-radius:14px;border:1px solid rgba(255,255,255,.14);display:block}';
   document.head.appendChild(st);
   el = document.createElement('div'); el.id = 'drs';
   cv = document.createElement('canvas'); cv.width = 960; cv.height = 540;
@@ -30,7 +30,12 @@ function ensure() {
 export const showDrs = () => { ensure(); el.classList.add('open'); };
 export const hideDrs = () => { if (el) el.classList.remove('open'); };
 
-function text(ctx, s, x, y, size, color = '#fff', weight = 700, align = 'left') { ctx.fillStyle = color; ctx.font = `${weight} ${size}px system-ui,sans-serif`; ctx.textAlign = align; ctx.fillText(s, x, y); }
+// Portrait: a narrow canvas with the same pieces stacked, and larger type, because it is drawn at about two thirds size on a phone.
+export const drsLayout = (portrait, kind, phase) => (portrait
+  ? { w: 540, h: phase === 'analyse' && kind !== 'edge' ? 990 : 540, type: 1.25 }
+  : { w: 960, h: 540, type: 1 });
+let typeScale = 1;
+function text(ctx, s, x, y, size, color = '#fff', weight = 700, align = 'left') { ctx.fillStyle = color; ctx.font = `${weight} ${Math.round(size * typeScale)}px system-ui,sans-serif`; ctx.textAlign = align; ctx.fillText(s, x, y, ctx.canvas.width - 24); }
 function chip(ctx, x, y, w, label, value, color, a) {
   ctx.globalAlpha = a;
   ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(x, y, w, 46);
@@ -46,6 +51,9 @@ function chip(ctx, x, y, w, label, value, color, a) {
  */
 export function drawDrs(run, t) {
   ensure();
+  const portrait = document.body.classList.contains('touch-only') && window.innerHeight > window.innerWidth, L = drsLayout(portrait, run.kind, run.phase);
+  if (cv.width !== L.w || cv.height !== L.h) { cv.width = L.w; cv.height = L.h; cv.style.aspectRatio = `${L.w}/${L.h}`; }
+  typeScale = L.type;
   const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = 'rgba(8,14,28,0.93)'; ctx.fillRect(0, 0, W, H);
@@ -83,7 +91,8 @@ export function drawDrs(run, t) {
 function drawLbw(ctx, W, H, run, t, T) {
   const d = run.trackData, tr = run.track;
   // side view: z along the pitch (from the bowler to the stumps), y up
-  const x0 = 40, x1 = 600, yG = 330, sy = 135, z0 = d.z0, z1 = BAT_Z + 0.2;
+  const tall = W < 700;
+  const x0 = 40, x1 = tall ? W - 40 : 600, yG = 330, sy = 135, z0 = d.z0, z1 = BAT_Z + 0.2;
   const X = (z) => x0 + (z - z0) / (z1 - z0) * (x1 - x0), Y = (y) => yG - y * sy;
   ctx.strokeStyle = 'rgba(120,200,140,0.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, yG); ctx.lineTo(x1 + 20, yG); ctx.stroke();
   // stumps
@@ -103,19 +112,19 @@ function drawLbw(ctx, W, H, run, t, T) {
   if (d.bounce) dot(d.bounce[2], d.bounce[1], chipColor[tr.pitching], 'PITCHING', ease((t - T.path * 0.7) / 0.4));
   dot(pts[impactI >= 0 ? impactI : pts.length - 1][2], pts[impactI >= 0 ? impactI : pts.length - 1][1], chipColor[tr.impact], 'IMPACT', ease((t - T.impact + 0.3) / 0.4));
   // the stumps from the front, with the umpire's call margin
-  const cx = 780, base = 330, k = 300, sw = STUMP_HALF_WIDTH * k, sh = STUMP_HEIGHT * k;
-  ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(cx - 190, 110, 380, 250);
+  const cx = tall ? W / 2 : 780, base = tall ? 620 : 330, k = 300, sw = STUMP_HALF_WIDTH * k, sh = STUMP_HEIGHT * k;
+  ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(cx - 190, base - 220, 380, 250);
   ctx.fillStyle = 'rgba(255,178,63,0.16)'; ctx.fillRect(cx - sw - BALL_R * k, base - sh - BALL_R * k, 2 * (sw + BALL_R * k), sh + BALL_R * k); // umpire's call zone
   ctx.fillStyle = '#e8dcc0'; for (const sx of [-0.9, 0, 0.9]) ctx.fillRect(cx + sx * sw - 4, base - sh, 8, sh);
   ctx.strokeStyle = 'rgba(232,220,192,0.5)'; ctx.lineWidth = 2; ctx.strokeRect(cx - sw, base - sh, 2 * sw, sh);
   ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(cx - 190, base); ctx.lineTo(cx + 190, base); ctx.stroke();
   const wa = ease((t - T.wickets + 0.4) / 0.4);
   if (wa > 0) { ctx.globalAlpha = wa; ctx.fillStyle = chipColor[tr.wickets]; ctx.beginPath(); ctx.arc(cx + d.projX * k, base - d.projY * k, Math.max(6, BALL_R * k), 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1; }
-  text(ctx, 'AT THE STUMPS', cx, 105, 13, 'rgba(255,255,255,0.55)', 600, 'center');
+  text(ctx, 'AT THE STUMPS', cx, base - 225, 13, 'rgba(255,255,255,0.55)', 600, 'center');
   // the three rows
-  chip(ctx, 28, 372, 290, 'PITCHING', tr.pitching, chipColor[tr.pitching], ease((t - T.pitching) / 0.3));
-  chip(ctx, 335, 372, 290, 'IMPACT', tr.impact, chipColor[tr.impact], ease((t - T.impact) / 0.3));
-  chip(ctx, 642, 372, 290, 'WICKETS', tr.wickets, chipColor[tr.wickets], ease((t - T.wickets) / 0.3));
+  chip(ctx, tall ? 28 : 28, tall ? 680 : 372, tall ? W - 56 : 290, 'PITCHING', tr.pitching, chipColor[tr.pitching], ease((t - T.pitching) / 0.3));
+  chip(ctx, tall ? 28 : 335, tall ? 734 : 372, tall ? W - 56 : 290, 'IMPACT', tr.impact, chipColor[tr.impact], ease((t - T.impact) / 0.3));
+  chip(ctx, tall ? 28 : 642, tall ? 788 : 372, tall ? W - 56 : 290, 'WICKETS', tr.wickets, chipColor[tr.wickets], ease((t - T.wickets) / 0.3));
 }
 
 function drawEdge(ctx, W, H, run, t, T) {
@@ -128,7 +137,7 @@ function drawEdge(ctx, W, H, run, t, T) {
   ctx.stroke();
   const bx = x0 + tr.at / (n - 1) * (x1 - x0);
   if (upto > tr.at) { ctx.strokeStyle = 'rgba(255,214,90,0.9)'; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(bx, 112); ctx.lineTo(bx, 358); ctx.stroke(); ctx.setLineDash([]); text(ctx, 'BALL PASSES BAT', bx, 104, 13, '#ffd65a', 700, 'center'); }
-  chip(ctx, 28, 372, 450, 'EDGE DETECTION', tr.spike ? 'Edge detected' : 'No edge', tr.spike ? RED : GREEN, ease((t - T.edge) / 0.3));
+  chip(ctx, 28, 372, Math.min(450, W - 56), 'EDGE DETECTION', tr.spike ? 'Edge detected' : 'No edge', tr.spike ? RED : GREEN, ease((t - T.edge) / 0.3));
 }
 
 /** Everything the panel needs about a tracked delivery, from the points recorded in flight (see main.js). */

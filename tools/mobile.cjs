@@ -1,6 +1,5 @@
 // Mobile-emulated pass (v8.34): a touch phone (hasTouch, isMobile, 3x pixels) at 844x390 and 390x844. Walks the menu screens, starts a match, bowls,
-// plays to the result card and the nets, checks that nothing throws, that the rotate card appears in portrait play (and stops the game) but not in the
-// menu, that the title says touch controls are coming, and that the main panels fit the screen. Writes a screenshot per step.
+// plays to the result card and the nets, checks that nothing throws, that the game runs in portrait as well as landscape, that the title says touch controls are coming, and that the main panels fit the screen. Writes a screenshot per step.
 // It does NOT cover touch feel, real frame rate, memory or a real phone's browser chrome. Needs `npm run build && npx vite preview --port 5199`.
 // Usage: OUT=dir node tools/mobile.cjs   (env PORT, ONLY=landscape|portrait|touch|overlap)
 const { chromium } = require('playwright');
@@ -60,24 +59,14 @@ async function run(browser, sz) {
   for (const s of ['home', 'setup', 'settings', 'challenges', 'series', 'tournament', 'leagues']) {
     await page.evaluate((n) => window.__cricket.menu.go(n), s); await page.waitForTimeout(350);
     await shot('menu-' + s);
-    if (await page.locator('#rotate').isVisible()) note(sz.name, `menu ${s}: the rotate card covers the menu`);
     await fits('menu ' + s, ['#menu .mwrap', '#menu .splash']);
   }
   // a match: batting first, to the first ball, the toss and the bowling panel
   await page.evaluate(() => { const d = window.__cricket.dbg; d.paused = true; d.fx = true; d.toss = { userWins: true, decision: 'bowl' }; window.__cricket.start({ user: 'IND', opp: 'AUS', overs: 2, time: 'day', difficulty: 'medium', crowd: 'normal', marker: 'auto', pace: 'quick', motion: 'full' }); });
   if (sz.name === 'portrait') {
     await until(() => window.__cricket.state !== 'menu', 'the toss (portrait)', 5, 600);
-    await page.waitForTimeout(900); // the layout check runs twice a second
-    if (!(await page.locator('#rotate').isVisible())) note(sz.name, 'play: no rotate card in portrait');
-    const t0 = await tickN(); await step(120); const t1 = await tickN();
-    if (t1 !== t0) note(sz.name, 'play: the game kept running behind the rotate card');
-    await shot('play-rotate');
-    await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(800);
-    if (await page.locator('#rotate').isVisible()) note(sz.name, 'play: the rotate card stayed after turning to landscape');
-    await shot('play-after-turn');
-    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(800);
-    if (!(await page.locator('#rotate').isVisible())) note(sz.name, 'play: the rotate card did not return');
-    await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(800);
+    const t0 = await tickN(); await step(30); const t1 = await tickN();
+    if (t1 === t0) note(sz.name, 'play: the game did not run in portrait');
   }
   await until(() => ['toss', 'intro'].includes(window.__cricket.state), 'the toss', 5, 400);
   await page.waitForTimeout(600); await shot('toss');
@@ -270,6 +259,6 @@ async function overlapPass(browser) {
   if (!process.env.ONLY || process.env.ONLY === 'overlap') { try { await overlapPass(browser); } catch (e) { note('overlap', 'crashed: ' + e.message.split('\n')[0]); } }
   if (!process.env.ONLY || process.env.ONLY === 'touch') { try { await touchPass(browser); } catch (e) { note('touch', 'crashed: ' + e.message.split('\n')[0]); } }
   await browser.close();
-  console.log(problems.length ? `${problems.length} problem(s)` : 'PASS: nothing threw, the rotate card and touch note behave, the checked panels fit');
+  console.log(problems.length ? `${problems.length} problem(s)` : 'PASS: nothing threw, the touch note behaves, the checked panels fit');
   process.exit(problems.length ? 1 : 0);
 })();

@@ -43,7 +43,7 @@ document.body.classList.add('in-menu');
 applySetting('pace');
 resetFielders();
 function tick(now, forcedDt = 0, doRender = true) {
-  if (glGuard.blocked || S.rotateBlock) { S.last = now; return; } // v8.34: an upright phone in play waits behind the rotate card
+  if (glGuard.blocked) { S.last = now; return; }
   // v7.0: replayed inputs arrive before anything else, so a replay can un-pause itself
   if (S.replayer) deliverReplay();
   if (!S.tutOpen) { // v8.6: the first-run cards open at the start of your first batting or bowling ball (never in the nets, a replay or a headless run)

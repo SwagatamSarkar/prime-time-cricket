@@ -9,7 +9,7 @@ import { FLAG_HIT, FLAG_RELEASE, TAIL, advance, blend, bracket, firstFlagTime, r
 import * as THREE from 'three';
 import { disposeTrail, makeTrail, showTrail } from './replaytrail.js';
 import { hud } from '../hud/hud.js';
-import { fovForAspect, phoneZoom } from '../../camera/framing.js';
+import { fovForAspect, phoneDrawFov, phoneZoom } from '../../camera/framing.js';
 import { Replayer, fingerprint, parseLog } from '../../core/eventlog.js';
 import { normalizeForce, normalizeMachine } from '../../modes/practice.js';
 import { startMatch } from '../flow/matchsetup.js';
@@ -122,7 +122,8 @@ export function stepBallReplay(rdt, draw) {
   else { const k = 1 - Math.exp(-rdt * (wide ? 3 : 4) * 60 / 60 * 4); br.pos.lerp(tmpLook.set(...tgtPos), k); br.look.lerp(tmpLook.set(...tgtLook), 1 - Math.exp(-rdt * 60 * 0.18)); }
   br.wide = wide;
   const h = wide ? WIDE_HFOV : broadcastHfov('bat', 'ball');
-  camera.fov = (h < 60 ? lensFov(camera.aspect, h) : fovForAspect(camera.aspect, h)) * (document.body.classList.contains('touch-only') ? (S.phoneZoom ??= phoneZoom(location.search)) : 1); // v9.0: the phone zoom, as in live play (visual only)
+  const fov = h < 60 ? lensFov(camera.aspect, h) : fovForAspect(camera.aspect, h);
+  camera.fov = document.body.classList.contains('touch-only') ? phoneDrawFov(fov, camera.aspect, (S.phoneZoom ??= phoneZoom(location.search))) : fov; // v9.0: the phone framing, as in live play (visual only)
   camera.updateProjectionMatrix();
   camera.position.copy(br.pos); camera.lookAt(br.look);
   S.stadium.update(rdt, camera, S.cfg.motion === 'reduced');
