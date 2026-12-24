@@ -1,4 +1,4 @@
-# Prime Time Cricket v9.8.0
+# Prime Time Cricket v9.8.1
 
 **Play it now:** https://swagatamsarkar.github.io/prime-time-cricket/ (keyboard, an Xbox controller in Edge, or Casual touch controls on a phone, sideways or upright: tap to swing, swipe to aim)
 
@@ -87,7 +87,7 @@ Press **H** in a match for the full panel (it pauses the game). Arrow keys work 
 | O / J / K / I | Sim the over / the next 5 overs / the next 10 overs / the rest of the innings (between balls) |
 | Esc | Back to the menu (stops a sim first) |
 
-**On a phone** (held sideways, Casual mode): tap to swing, swipe left or right to aim, swipe up to loft, hold the Defend button and tap to defend. Bowling: tap the pitch strip to place the ball, pick pace (or spin), then press Release. The Menu, Pause and Full buttons sit top right; while batting the scoreboard is one line, with the target below it when you chase.
+**On a phone** (held either way up, Casual mode): tap to swing, swipe left or right to aim, swipe up to loft, hold the Defend button and tap to defend. Bowling: tap the pitch strip to place the ball, pick pace (or spin), then press Release. The Menu, Pause and Full buttons sit top right; while batting the scoreboard is one line, with the target below it when you chase.
 
 Timing matters: swing early to pull to leg, late to push to off. The game picks the shot from the ball, your aim keys and your footwork: front foot to a full ball, back foot to a short one, or step out to spin.
 

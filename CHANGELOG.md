@@ -1,5 +1,8 @@
 # Changelog
 
+## v9.8.1: Phone text fix (2026-12-24; display only)
+- The title-screen splash, README and playtest note no longer tell phone players to turn the phone sideways. No sim code changed.
+
 ## v9.8.0: Portrait play (2026-12-24; display only)
 - A phone held upright can now play: the rotate card is gone. Portrait HUD layout in `index.html`; a stacked DRS panel and portrait sizing for the replay badge and intro cards; a wider drawn view (`phoneDrawFov` in `src/camera/framing.js`). No sim code changed. Portrait CSS and the stacked DRS panel apply to `touch-only` only; desktop windows are unaffected. The shot chart and radar are now hidden over the menu.
 - Not verified: a real phone, touch feel, frame rate, a DRS review from real play (mock data only).
