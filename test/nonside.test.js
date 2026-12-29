@@ -11,3 +11,10 @@ test('v9.6: the non-striker takes the side opposite the bowler (right and left a
     assert.ok(Math.sign(x) !== Math.sign(rel), `${name}: bowler at ${rel}, non-striker at ${x}`);
   }
 });
+
+test('the run-up starts on the releasing side, never across the non-striker', async () => {
+  const { runUpX, nonStrikerX: non } = await import('../src/match/nonside.js');
+  for (const release of [0.2, -0.25, -0.2, 0.25]) {
+    for (const wide of [3.6, 2.4]) assert.notEqual(Math.sign(runUpX(release, wide)), Math.sign(non(release, 1.55)));
+  }
+});

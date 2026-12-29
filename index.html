@@ -430,6 +430,11 @@
     .rinn .who b { font-size: 18px; display: block; } .rinn .who small { opacity: 0.65; }
     .rinn .sc { margin-left: auto; font-size: 36px; font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; line-height: 1.05; }
     .rinn .sc small { font-size: 20px; opacity: 0.7; } .rinn .sc i { display: block; font-size: 12px; font-style: normal; opacity: 0.6; font-weight: 600; }
+    #rStar { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 10px 14px; border-radius: 12px; border: 2px solid #ffe27a; background: rgba(255,226,122,0.12); text-align: left; }
+    #rStar[hidden] { display: none; }
+    #rStar img { width: 42px; height: 28px; object-fit: cover; border-radius: 4px; }
+    #rStar small { display: block; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #ffe27a; font-weight: 700; } #rStar b { font-size: 20px; }
+    #rStar i { margin-left: auto; font-style: normal; font-weight: 800; font-size: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
     #rTiles { margin-top: 10px; }
     #result.show .hi div { animation: rowIn 0.5s ease-out forwards; }
     #rRec { margin: 12px 0 6px; font-size: 13.5px; padding: 10px 12px; background: rgba(255,255,255,0.05); border-radius: 10px; }
@@ -805,7 +810,7 @@
       body.touch-only #rtabs { display: flex; gap: 6px; margin: 0 0 6px; }
       body.touch-only #rtabs button { flex: 1; min-height: 36px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: #fff; font: 700 13px system-ui, sans-serif; }
       body.touch-only #rtabs button.on { background: rgba(255,226,122,0.2); border-color: #ffe27a; color: #ffe27a; }
-      body.touch-only #rcard.rp1 :is(#rChartSum, #rChartBox, #rCards), body.touch-only #rcard.rp2 :is(#rKick, #rHead, #rSub, #rInn, #rTiles, #rRec) { display: none; }
+      body.touch-only #rcard.rp1 :is(#rChartSum, #rChartBox, #rCards), body.touch-only #rcard.rp2 :is(#rKick, #rHead, #rSub, #rInn, #rStar, #rTiles, #rRec) { display: none; }
       /* one broadcast card at a time, clear of the scoreboard strip and the top-right buttons */
       #splash2 { top: 46%; padding: 8px 28px 8px 18px; } #splash2 .t { font-size: 24px; } #splash2 .s { font-size: 12px; }
       body:has(#overcard.show) #splash2, body:has(#lower.show) #splash2 { visibility: hidden; }
@@ -1171,6 +1176,7 @@
         <h1 id="rHead"></h1>
         <p id="rSub"></p>
         <div id="rInn"></div>
+        <div id="rStar" hidden></div>
         <div class="hi" id="rTiles"></div>
         <div id="rRec"></div>
         <div id="rChartSum"></div>

@@ -17,6 +17,7 @@ import { STYLE_LABEL, batterProfile, batterStyle } from '../../ai/ai.js';
 import { lookFor } from '../../players/looks.js';
 import { traitsFor } from '../../players/traits.js';
 import { actionFor, roundTheWicket } from '../../bowling/bowlstyle.js';
+import { runUpX } from '../../match/nonside.js';
 import { BAT_Z, BOWL_Z, stepBall } from '../../ball/physics.js';
 import { batterIntroCard, bowlerIntroCard } from '../../hud/gfx.js';
 import { AMOUNT_LABEL, FLIGHT_LABEL, PACE_BALL_LABEL, PACE_KINDS, SPIN_AMOUNTS, SPIN_KINDS, SPIN_LABEL, bowlerGifts, giftText, stepList } from '../../bowling/bowling.js';
@@ -138,12 +139,13 @@ function continueDelivery(o) {
   bowlerAnim.setKit(lookFor(S.curBowler.name));
   bowlerAnim.setTraits(traitsFor(S.curBowler.name));
   S.bowlerKind = S.curBowler.type === 'spin' ? 'spin' : 'pace';
+  if (lookFor(S.curBowler.name).headwear === 'cap') bowlerAnim.setKit({ headwear: 'none' }); // v9.9.1: bowlers, pace and spin, bowl bareheaded; a turban stays
   S.bowlerAct = actionFor(S.curBowler.name, S.bowlerKind, S.curBowler.bowl);
   const roundNow = roundTheWicket(S.curBowler.name, overIdx); // animation only: which side of the stumps he runs in from
   bowlerAnim.setAction(S.bowlerAct, roundNow);
   const sgn = S.bowlerAct.left ? -1 : 1, relX = (roundNow ? -0.25 : 0.2) * sgn;
   BOWLER_RELEASE.x = relX;
-  bowlerStart.set(relX + (dbg.v8off && dbg.v8off.umpire ? (S.bowlerKind === 'pace' ? 0.4 : 0.2) : (S.bowlerKind === 'pace' ? RUN_WIDE_PACE : RUN_WIDE_SPIN)) * sgn, 0, BOWL_Z - (S.bowlerKind === 'pace' ? 7 : 3.4));
+  bowlerStart.set(runUpX(relX, dbg.v8off && dbg.v8off.umpire ? (S.bowlerKind === 'pace' ? 0.4 : 0.2) : (S.bowlerKind === 'pace' ? RUN_WIDE_PACE : RUN_WIDE_SPIN)), 0, BOWL_Z - (S.bowlerKind === 'pace' ? 7 : 3.4));
   applySetting(S.bowlerKind);
   resetFielders();
   placeRoles();

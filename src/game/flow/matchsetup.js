@@ -64,6 +64,7 @@ export function applySetting(kind) {
   const kOff = !!(dbg.v8off && dbg.v8off.keeper);
   const kSpeed = S.curBowler ? bowlerProfile(S.curBowler, () => 0.5).speed : 25;
   S.keeperStanceNow = kOff ? (kind === 'spin' ? 'up' : 'back') : keeperStance({ kind, speed: kSpeed, preset: S.fieldNow });
+  keeper.anim.setHelmet(S.keeperStanceNow === 'up'); // v9.9.1: a helmet only up to the stumps
   const kz = kOff ? s.keeper[1] : keeperZ(S.keeperStanceNow, { speed: kSpeed, backZ: Math.max(s.keeper[1], BAT_Z + 5.5) });
   keeper.home.set(s.keeper[0], 0, kz);
   s.fielders.forEach(([x, z], i) => fielders[i].home.set(x, 0, kOff ? z : pullInSlip(z, S.keeperStanceNow)));
