@@ -5,6 +5,8 @@ Two-tier grounds: London and Kolkata by hand (`PROFILES`), other large and huge 
 
 Requires Node 20.19+ or 22.12+ (tested on Node 22) and a modern browser (Chrome/Edge recommended).
 
+`.npmrc` allows the one git dependency (the engine), which npm 12 blocks by default.
+
 ```
 cd prime-time-cricket
 npm install

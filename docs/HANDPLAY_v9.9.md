@@ -14,3 +14,4 @@ Mark each row yes, no or unsure, with a line on anything that is not yes.
 | 8 | Bat on ball sounds like a cricket bat; a mishit sounds different | |
 | 9 | Crowd murmur, applause, cheer and groan sound natural, and the Crowd setting still turns them down or off | |
 | 10 | The title screen says v9.9.0 | |
+| 11 | Upright phone, bowling: the pitch is the middle of the screen while you aim and as you bowl | |

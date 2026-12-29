@@ -53,6 +53,9 @@ function makeBlender(rig, dur = 0.18) {
   };
 }
 
+/** A run cycle moved on: in step with the planted feet when they are running, else by `by`. */
+const inStep = (rig, phase, by) => { const s = rig.stridePhase(); return s === null ? phase + by : phase + Math.atan2(Math.sin(s - phase), Math.cos(s - phase)); };
+
 // v8.6: heading snaps. The game sets a figure's heading directly (a batter turning at the crease, a keeper going from the crouch to a run),
 // so it used to turn up to 180 degrees in one frame. `step` eases a big change at TURN_RATE and passes small, continuous changes
 // straight through. A figure placed by the game (it jumped more than 0.3 m since last frame) and any frame with `enabled` false are
@@ -280,14 +283,14 @@ export function createBatter(scene, { shirt = 0x2255cc, helmet = 0x16356f } = {}
       if (TURN_ON) turnEase.step(dt, mode !== 'stance');
 
       if (mode === 'run') {
-        runPhase += dt * 12;
+        runPhase = inStep(rig, runPhase, dt * 12);
         const s = Math.sin(runPhase), c = Math.cos(runPhase);
         footR.set(-0.13, Math.max(0, c) * 0.28 * TR.gait, s * 0.5);
         footL.set(0.13, Math.max(0, -c) * 0.28 * TR.gait, -s * 0.5);
         orientBat(0.55, Math.PI / 2, -0.26, 0.92 + 0.05 * s, 0.22 + 0.1 * c);
         handL.set(0.26, 1.0 + 0.05 * c * TR.gait, 0.12 - 0.32 * s * TR.gait);
         blend.emit({
-          dt, hipsY: 0.86 + 0.03 * Math.sin(runPhase * 2), pitch: 0.26, yaw: 0.16 * s, roll: 0,
+          dt, gait: true, hipsY: 0.86 + 0.03 * Math.sin(runPhase * 2), pitch: 0.26, yaw: 0.16 * s, roll: 0,
           handR, handL, footR, footL, lookAt: null,
         }, dt);
         return;
@@ -312,7 +315,7 @@ export function createBatter(scene, { shirt = 0x2255cc, helmet = 0x16356f } = {}
         const k = outKind, hold = outT < OUT_HOLD;
         const w = hold ? 0 : smooth((outT - OUT_HOLD) / 0.35);
         if (w > 0 && walkDir) {
-          walkPhase += dt * (5 + 1.5 * TR.energy) * (outWalk === 'slow' ? 0.7 : outWalk === 'brisk' ? 1.3 : 1);
+          walkPhase = inStep(rig, walkPhase, dt * (5 + 1.5 * TR.energy) * (outWalk === 'slow' ? 0.7 : outWalk === 'brisk' ? 1.3 : 1));
           const wy = Math.atan2(walkDir.x, walkDir.z);
           let dy = wy - rig.root.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
           rig.root.rotation.y += dy * (1 - Math.exp(-dt * 6)); // turn, not snap
@@ -392,7 +395,7 @@ export function createBatter(scene, { shirt = 0x2255cc, helmet = 0x16356f } = {}
           }
         }
         blend.emit({
-          dt, hipsY: hips, pitch, yaw, roll,
+          dt, gait: w > 0, hipsY: hips, pitch, yaw, roll,
           handR, handL, footR, footL, lookAt: lookPt,
         }, dt);
         return;
@@ -634,7 +637,8 @@ export function createBowler(scene, { shirt = 0xcc3333 } = {}) {
       const run = state === 'runup';
       if (state !== lastState) { blend.cut(); lastState = state; if (run) reactKind = null; }
       lastTAfter = run ? 0 : tAfter;
-      if (run && !idle) phase += dt * A.rate * (1 + A.ramp * (p - 0.5)) * TR.runRate;
+      const striding = run && !idle && p < A.startP - 0.07; // the gait owns the feet until the leap
+      if (run && !idle) { const d = dt * A.rate * (1 + A.ramp * (p - 0.5)) * TR.runRate; phase = striding ? inStep(rig, phase, d) : phase + d; }
       idleT = idle ? idleT + dt : 0;
 
       const startP = A.startP;
@@ -769,7 +773,7 @@ export function createBowler(scene, { shirt = 0xcc3333 } = {}) {
         mFR.set(-footL.x, footL.y, footL.z); mFL.set(-footR.x, footR.y, footR.z);
         out = { hipsY: hy, yaw: -yaw, pitch, roll: -roll, handR: mR, handL: mL, footR: mFR, footL: mFL };
       }
-      blend.emit({ dt, ...out, lookAt: look }, dt);
+      blend.emit({ dt, ...out, gait: striding || (!run && tAfter > 0.3), lookAt: look }, dt); // and again once the back leg is through
     },
   };
 }
@@ -1130,7 +1134,7 @@ export function createFielder(scene, { shirt = 0xe8c21a, pants = 0xf2f2f2, glove
         }
         lastX = p.x; lastZ = p.z; lastH = hd;
       }
-      if (mode === 'run') phase += dt * (4 + 1.15 * (haveMotion ? spd : pace));
+      if (mode === 'run') phase = inStep(rig, phase, dt * (4 + 1.15 * (haveMotion ? spd : pace)));
       shufflePh += dt * (7 + 1.2 * Math.abs(latV));
       alertS = approach(alertS, alertT, 1 - Math.exp(-dt * 6));
       reachS = approach(reachS, reachT, 1 - Math.exp(-dt * (reachT > reachS ? 14 : 8)));
@@ -1151,7 +1155,7 @@ export function createFielder(scene, { shirt = 0xe8c21a, pants = 0xf2f2f2, glove
       }
       if (lookPt) look.copy(lookPt);
       rig.update({
-        dt, hipsY: cur.hipsY, hipsX: cur.hipsX, hipsZ: cur.hipsZ, pitch: cur.pitch, yaw: cur.yaw, roll: cur.roll,
+        dt, gait: mode !== 'dive', hipsY: cur.hipsY, hipsX: cur.hipsX, hipsZ: cur.hipsZ, pitch: cur.pitch, yaw: cur.yaw, roll: cur.roll,
         handR: cur.hR, handL: cur.hL, footR: cur.fR, footL: cur.fL,
         lookAt: lookPt ? look : null,
       });

@@ -1,11 +1,14 @@
 # Changelog
 
-## v9.9.0: New figures, a closer portrait view and recorded sounds (2026-12-29, branch `feat/v9.9-figures-portrait`; display and sound only)
+## v9.9.0: New figures, a closer portrait view and recorded sounds (2026-12-29; display and sound only)
 - Every player is built on the shared engine rig (`@prime-time/engine` 0.24.0): a smooth body, sculpted faces, fingered hands, a loose kit, and new pads, gloves and helmet. `src/players/humanoid.js` is now a small adapter; the poses in `animation.js` are unchanged. The thigh guard is no longer drawn.
 - Upright phones: the pitch fills the middle of the screen until the ball is hit: a tighter lens (30 degrees, `?pfov=NN` to try others), also while aiming; when bowling the view tilts to the middle of the pitch; the tip and innings card sit above it. Landscape and desktop are unchanged.
 - Recorded CC0 sounds for bat on ball, mishits, the ball into the gloves, the crowd murmur, applause, cheer, gasp, "ooh" and groan (`public/assets/sfx/`, credited in `public/assets/CREDITS.md`). Each falls back to the old synth sound if it does not load. Bounce, stumps, footsteps and the menu sounds are still synthesised. The first third-party files the game has shipped.
+- Planted feet (the engine's gait, `src/players/footwork.js`): batters running and walking off, fielders, the keeper and the bowler's run-up no longer skate. The arms swing in step. The bowler's leap and delivery stride are as before and still slide a little.
+- On the Low tier only (where phones and Xbox start) the nine outfielders are drawn lighter. Standard and High keep every detail.
+- Frame cost at 1280x720, Standard: 977 to 468 draw calls, 605k to about 1,279k triangles (counted in software rendering; frame time not measured).
 - The `?toon` and `?flatlight` figure switches and `tools/playercompare.cjs` are gone.
-- No sim code changed; the 15 fingerprints are identical and determinism passes (Classic and Broadcast).
+- No sim code changed; the 15 fingerprints are identical.
 - Not verified: a real phone, an Xbox, frame rate, how the new sounds sound by ear.
 
 ## v9.8.1: Phone text fix (2026-12-24; display only)

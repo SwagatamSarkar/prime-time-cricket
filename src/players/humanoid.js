@@ -2,6 +2,8 @@
 // fields into the rig's, and keeps the small surface the rest of the game uses.
 import { createFigure, setCharacterDetail, setSecondaryMotion } from '@prime-time/engine/figure/rig.js';
 
+import { makeFootwork } from './footwork.js';
+
 export { setCharacterDetail, setSecondaryMotion };
 
 /** How every cricketer is built: one smooth skinned body, a sculpted face, fingers, and a loose shirt and trousers. */
@@ -24,11 +26,15 @@ export function createHumanoid(scene, { helmet = null, pads = false, gloves = fa
     if (helmeted && colour !== undefined) rig.setKit({ helmetColor: colour });
     if (!helmeted && headwear !== undefined) rig.setKit({ headwear }); // a helmet stays on whatever the player's usual headgear is
   };
-  const update = (pose) => rig.update({ ...pose, shoeR: footTurn(pose.footR), shoeL: footTurn(pose.footL) });
+  const footwork = makeFootwork(rig.root);
+  const update = (pose) => {
+    const drawn = footwork.apply(pose);
+    rig.update(drawn === pose ? { ...pose, shoeR: footTurn(pose.footR), shoeL: footTurn(pose.footL) } : drawn);
+  };
 
   return {
     root: rig.root, hips: rig.hips, torso: rig.torso, head: rig.head, lengths: rig.lengths, joints: rig.joints,
-    update, setKit, setMirror: rig.setMirror, setFace: rig.setFace, setVisible: rig.setVisible,
+    update, stridePhase: footwork.stridePhase, setLod: rig.setLod, setKit, setMirror: rig.setMirror, setFace: rig.setFace, setVisible: rig.setVisible,
     get mirrored() { return rig.mirrored; },
     get face() { return rig.face; },
     // what the replay records besides the root: the skinned body, its bones, the hands, shoes and gear
