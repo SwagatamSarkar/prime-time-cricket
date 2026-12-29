@@ -40,7 +40,9 @@ export const PORTRAIT_WIDEN = 1.2;
 export const PORTRAIT_FOV_MAX = 75;
 // v9.9: until the ball is hit, an upright phone gets a tighter lens on the Broadcast view so the batter and bowler read. `close` (0..1)
 // eases between the widened picture and PORTRAIT_CLOSE_FOV. Landscape ignores it. ?pfov=NN tries another value (30 to 75).
-export const PORTRAIT_CLOSE_FOV = 40;
+export const PORTRAIT_CLOSE_FOV = 30;
+/** Bowling, upright: the drawn view tilts to the middle of the pitch, so it sits clear of the scoreboard above and the controls below. */
+export const PORTRAIT_PITCH_LOOK = [0, 0.6, 1];
 export function portraitCloseFov(search = '') {
   const m = /[?&]pfov=([0-9.]+)/.exec(String(search));
   const v = m ? Number(m[1]) : NaN;
@@ -50,6 +52,7 @@ export function portraitCloseFov(search = '') {
 export const PORTRAIT_RUNUP_CLOSE = 0.7;
 export function portraitCloseAmount({ broadcast, state, hit }) {
   if (!broadcast || hit) return 0;
+  if (state === 'aim') return 1; // picking line and length: the pitch is the thing to see
   if (state === 'ready' || state === 'runup') return PORTRAIT_RUNUP_CLOSE;
   return state === 'bowling' || state === 'pass' || state === 'result' ? 1 : 0;
 }

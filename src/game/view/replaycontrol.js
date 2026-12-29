@@ -4,6 +4,7 @@ import { apply as applyNodes, capture as captureNodes, collectNodes, frameSize }
 import { _fwd, allFielders, ballMesh, batters, blob, bowler, bowlerAnim, camera, dbg, errorLog, farStumps, fxr, nearStumps, recorder, tmpLook, umpire } from '../context.js';
 import { CUT_DELAY, WIDE_HFOV, broadcastHfov, broadcastHome, lensFov, normalizeCamera, wideShot } from '../../camera/broadcast.js';
 import { drawScene } from './environment.js';
+import { tiltToPitch } from './camera.js';
 import { noteError } from '../../core/bugreport.js';
 import { FLAG_HIT, FLAG_RELEASE, TAIL, advance, blend, bracket, firstFlagTime, replayStart } from '../../camera/replay.js';
 import * as THREE from 'three';
@@ -126,6 +127,7 @@ export function stepBallReplay(rdt, draw) {
   camera.fov = document.body.classList.contains('touch-only') ? phoneDrawFov(fov, camera.aspect, (S.phoneZoom ??= phoneZoom(location.search)), hitT === null || br.t < hitT ? 1 : 0, (S.closeFov ??= portraitCloseFov(location.search))) : fov; // v9.0: the phone framing, as in live play (visual only)
   camera.updateProjectionMatrix();
   camera.position.copy(br.pos); camera.lookAt(br.look);
+  if (document.body.classList.contains('touch-only') && camera.aspect < 1 && !S.userBatting && (hitT === null || br.t < hitT)) tiltToPitch(camera, 1); // v9.9: as in live play
   S.stadium.update(rdt, camera, S.cfg.motion === 'reduced');
   drawScene();
 }

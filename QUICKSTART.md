@@ -74,7 +74,7 @@ A match for a script: `__cricket.start({...})`, then wait until `__cricket.match
 
 ## Tools (need `npm run build && npx vite preview --port 5199`)
 - The intro opens with a flyover of the ground's landmark (any tap or key skips it; none under Reduced motion). `V8OFF=flyover` turns it off, `V8OFF=introhold` removes the 2 s pause before the first run-up.
-- Portrait lens (v9.9, upright phones): `?pfov=NN`, 30 to 75, default 40.
+- Portrait lens (v9.9, upright phones): `?pfov=NN`, 30 to 75, default 30.
 - The figures come from the shared engine (`@prime-time/engine`, pinned by tag in `package.json`). To try an engine change before releasing it, `npm install ../../Repos/prime-time-engine`, and switch back to a tag before pushing.
 - Look switches (add to the address): `?oldplayers` (players before v8.29), `?flat` and `?plain` (plainer scenery, no moving life).
 - Contact sheet at real Broadcast size (v9.3): `node tools/playersheet.cjs <dir>` (`TIMES=day,night`; every figure at 1:1 and 2x for run-up, release, contact, fielding, aftermath).

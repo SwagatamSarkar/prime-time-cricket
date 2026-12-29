@@ -28,15 +28,16 @@ test('the review panel is narrow and stacked in portrait, unchanged in landscape
 
 test('portrait close view: tight before the hit, landscape untouched', () => {
   const up = 390 / 844, flat = 844 / 390;
-  assert.equal(phoneDrawFov(62, up, 0.75, 1), 40);
-  assert.ok(Math.abs(phoneDrawFov(62, up, 0.75, 0.5) - (74.4 + 40) / 2) < 1e-9);
+  assert.equal(phoneDrawFov(62, up, 0.75, 1), 30);
+  assert.ok(Math.abs(phoneDrawFov(62, up, 0.75, 0.5) - (74.4 + 30) / 2) < 1e-9);
   assert.equal(phoneDrawFov(40, flat, 0.75, 1), 30);
   assert.equal(portraitCloseFov('?pfov=36'), 36);
   assert.equal(portraitCloseFov('?pfov=5'), 30);
-  assert.equal(portraitCloseFov(''), 40);
+  assert.equal(portraitCloseFov(''), 30);
   assert.equal(portraitCloseAmount({ broadcast: true, state: 'bowling', hit: false }), 1);
   assert.equal(portraitCloseAmount({ broadcast: true, state: 'runup', hit: false }), 0.7);
-  assert.ok(!portraitCloseAmount({ broadcast: true, state: 'aim', hit: false }));
+  assert.equal(portraitCloseAmount({ broadcast: true, state: 'aim', hit: false }), 1);
+  assert.ok(!portraitCloseAmount({ broadcast: true, state: 'pick', hit: false }));
   assert.ok(!portraitCloseAmount({ broadcast: true, state: 'result', hit: true }));
   assert.ok(!portraitCloseAmount({ broadcast: false, state: 'bowling', hit: false }));
 });
