@@ -22,6 +22,7 @@ import { saveProgress } from '../../modes/challenges.js';
 import { finishReplay } from '../view/replaycontrol.js';
 import { flagDataURL, teamById } from '../../players/teams.js';
 import { chartTiles } from '../../hud/charts.js';
+import { manOfTheMatch, motmLine } from '../../match/motm.js';
 import { enterToss, goMenu, startInnings } from './matchflow.js';
 
 export function selectorOf(el) {
@@ -54,11 +55,11 @@ function snapshotInnings() {
     const p = S.battingRoster.players[i];
     const st = stats.batter(i);
     const out = st.out ? dismissalText(st.out, S.bowlingRoster.attack[st.out.bowler] ? S.bowlingRoster.attack[st.out.bowler].short : '') : 'not out';
-    batRows.push({ name: p.short, out, runs: st.runs, balls: st.balls, top: !!top && top.idx === i });
+    batRows.push({ name: p.short, out, runs: st.runs, balls: st.balls, fours: st.fours, sixes: st.sixes, top: !!top && top.idx === i });
   }
   const bowlRows = [...stats.bowl.keys()].sort((a, b) => a - b).map((i) => {
     const st = stats.bowler(i);
-    return { name: S.bowlingRoster.attack[i].short, overs: oversFromBalls(st.balls), wickets: st.wickets, runs: st.runs };
+    return { name: S.bowlingRoster.attack[i].short, overs: oversFromBalls(st.balls), balls: st.balls, wickets: st.wickets, runs: st.runs };
   });
   return {
     teamId: S.battingTeam.id, teamName: S.battingTeam.name, bowlingTeamName: S.fieldingTeam.name,
@@ -213,6 +214,9 @@ function fillResult(res) {
       `<div class="who"><b>${inn.log.teamName}</b><small>${label}${inn.side === 'user' ? ' · you' : ''}</small></div>` +
       `<div class="sc">${inn.runs}<small>/${inn.wickets}</small><i>${inn.log.oversText} ov</i></div></div>`;
   }).join('');
+  const star = manOfTheMatch(S.match.innings, res.winner);
+  $('rStar').hidden = !star;
+  $('rStar').innerHTML = star ? `<img src="${flagDataURL(star.teamId)}" alt="" /><div><small>Man of the match</small><b>${star.name}</b></div><i>${motmLine(star)}</i>` : '';
   const tiles = [];
   for (const inn of S.match.innings) {
     const l = inn.log;

@@ -430,6 +430,11 @@
     .rinn .who b { font-size: 18px; display: block; } .rinn .who small { opacity: 0.65; }
     .rinn .sc { margin-left: auto; font-size: 36px; font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; line-height: 1.05; }
     .rinn .sc small { font-size: 20px; opacity: 0.7; } .rinn .sc i { display: block; font-size: 12px; font-style: normal; opacity: 0.6; font-weight: 600; }
+    #rStar { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 10px 14px; border-radius: 12px; border: 2px solid #ffe27a; background: rgba(255,226,122,0.12); text-align: left; }
+    #rStar[hidden] { display: none; }
+    #rStar img { width: 42px; height: 28px; object-fit: cover; border-radius: 4px; }
+    #rStar small { display: block; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #ffe27a; font-weight: 700; } #rStar b { font-size: 20px; }
+    #rStar i { margin-left: auto; font-style: normal; font-weight: 800; font-size: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
     #rTiles { margin-top: 10px; }
     #result.show .hi div { animation: rowIn 0.5s ease-out forwards; }
     #rRec { margin: 12px 0 6px; font-size: 13.5px; padding: 10px 12px; background: rgba(255,255,255,0.05); border-radius: 10px; }
@@ -805,7 +810,7 @@
       body.touch-only #rtabs { display: flex; gap: 6px; margin: 0 0 6px; }
       body.touch-only #rtabs button { flex: 1; min-height: 36px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: #fff; font: 700 13px system-ui, sans-serif; }
       body.touch-only #rtabs button.on { background: rgba(255,226,122,0.2); border-color: #ffe27a; color: #ffe27a; }
-      body.touch-only #rcard.rp1 :is(#rChartSum, #rChartBox, #rCards), body.touch-only #rcard.rp2 :is(#rKick, #rHead, #rSub, #rInn, #rTiles, #rRec) { display: none; }
+      body.touch-only #rcard.rp1 :is(#rChartSum, #rChartBox, #rCards), body.touch-only #rcard.rp2 :is(#rKick, #rHead, #rSub, #rInn, #rStar, #rTiles, #rRec) { display: none; }
       /* one broadcast card at a time, clear of the scoreboard strip and the top-right buttons */
       #splash2 { top: 46%; padding: 8px 28px 8px 18px; } #splash2 .t { font-size: 24px; } #splash2 .s { font-size: 12px; }
       body:has(#overcard.show) #splash2, body:has(#lower.show) #splash2 { visibility: hidden; }
@@ -862,8 +867,8 @@
     body.touch-only.t-aim #bowlpanel .bp-meter { margin-top: 0; }
     body.touch-only.t-aim #bowlpanel .mtrack { height: 16px; }
     /* v9.2.1: phone layout fixes (display only). While a ball is live and you bat, the scoreboard is a one-line strip (flag, score, overs, target)
-       at 30% opacity so the bowler shows through; the full panel returns between balls. The batter cards sit right of Defend and Stance. */
-    @media (max-height: 480px) {
+       at 30% opacity so the bowler shows through; the full panel returns between balls. v9.9.1: portrait too. The batter cards sit right of Defend and Stance. */
+    @media (max-height: 480px), (orientation: portrait) {
       body.touch-only:is(.t-bat, .t-bowl) #score { display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 36px; opacity: 0.3; transition: opacity 0.15s; border-radius: 10px; }
       body.touch-only:is(.t-bat, .t-bowl) #scoreTop { padding: 3px 10px 3px 14px; gap: 8px; }
       body.touch-only:is(.t-bat, .t-bowl) #overs .x { display: none; } /* pace, projection and difficulty come back between balls */
@@ -873,6 +878,8 @@
       body.touch-only:is(.t-bat, .t-bowl) #score .big { font-size: 20px; line-height: 1; }
       body.touch-only:is(.t-bat, .t-bowl) #score .sub { font-size: 11px; margin: 0; }
       body.touch-only:is(.t-bat, .t-bowl) #chase { padding: 0 10px 4px 14px; font-size: 11px; white-space: nowrap; } /* the target stays on the strip, as a second line only while chasing */
+    }
+    @media (max-height: 480px) {
       #cards { left: calc(100px + var(--sal)); }
       #simbar { top: calc(66px + var(--sat)); } /* under the 44 px top-right row */
       #cards .pcard, #bowlcard .pcard { min-width: 0; width: 270px; box-sizing: border-box; } /* the intro's 270px content width made the HUD cards 296 wide */
@@ -923,6 +930,10 @@
       body.touch-only:has(#result.show) #liveChart { display: none !important; }
       body.touch-only #rcard { margin-top: calc(66px + var(--sat)); max-height: calc(100vh - 90px - var(--sat) - var(--sab)); overflow-y: auto; }
       body.touch-only #lower { max-width: calc(100vw - 32px); bottom: calc(150px + var(--sab)); }
+      /* v9.9.1: under the strip the sim buttons, radar, tip and speed move up, off the keeper and slips. The strip sits over the stands, so it stays readable. */
+      body.touch-only:is(.t-bat, .t-bowl) #score { opacity: 0.85; }
+      body.touch-only:is(.t-bat, .t-bowl) #simbar { top: calc(124px + var(--sat)); }
+      body.touch-only:is(.t-bat, .t-bowl) :is(#radar, #tCoach, #delivery) { top: calc(166px + var(--sat)); }
     }
 
     /* Landscape phones: the Day and Sound buttons sat behind the home screen and could not be tapped. They take the empty end of the title row. */
@@ -1165,6 +1176,7 @@
         <h1 id="rHead"></h1>
         <p id="rSub"></p>
         <div id="rInn"></div>
+        <div id="rStar" hidden></div>
         <div class="hi" id="rTiles"></div>
         <div id="rRec"></div>
         <div id="rChartSum"></div>

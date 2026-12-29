@@ -535,8 +535,8 @@ const SIDE_ON = 0.45; // v8.6: radians of extra turn at the gather
 //  delivery is; side/hScale: arm plane (a slinger's arm swings low and wide); cross: where the arm goes after release (+ across the body);
 //  wrist: finger cue at release (+ off-spin, - leg-spin); fol/pitchF: follow-through length and lean.
 const ACT = {
-  fast:    { brace: 1, rate: 13, ramp: 0.5, stride: 0.5, lean: 0.2, bob: 0.03, amp: 0.12, startP: 0.72, bound: 1, load: 'over', yawD: 0.35, side: 0, hScale: 1, cross: 0.15, wrist: 0, fol: 0.45, pitchF: 0.3, rollD: 0 },
-  medium:  { brace: 0.8, rate: 11, ramp: 0.15, stride: 0.42, lean: 0.12, bob: 0.025, amp: 0.1, startP: 0.7, bound: 0.55, load: 'chest', yawD: 0.3, side: 0, hScale: 1, cross: 0.1, wrist: 0, fol: 0.5, pitchF: 0.22, rollD: 0 },
+  fast:    { brace: 1, rate: 13, ramp: 0.5, stride: 0.5, lean: 0.2, bob: 0.03, amp: 0.12, startP: 0.72, bound: 1, load: 'over', yawD: 0.35, side: 0, hScale: 1, cross: 0.55, wrist: 0, fol: 0.45, pitchF: 0.3, rollD: 0 },
+  medium:  { brace: 0.8, rate: 11, ramp: 0.15, stride: 0.42, lean: 0.12, bob: 0.025, amp: 0.1, startP: 0.7, bound: 0.55, load: 'chest', yawD: 0.3, side: 0, hScale: 1, cross: 0.4, wrist: 0, fol: 0.5, pitchF: 0.22, rollD: 0 },
   slinger: { brace: 0.9, rate: 12, ramp: 0.35, stride: 0.46, lean: 0.16, bob: 0.03, amp: 0.1, startP: 0.74, bound: 0.8, load: 'chest', yawD: 0.55, side: 0.45, hScale: 0.5, cross: -0.25, wrist: 0, fol: 0.4, pitchF: 0.3, rollD: 0.28 },
   offspin: { brace: 0.4, drive: 0.5, rate: 9, ramp: 0.05, stride: 0.34, lean: 0.05, bob: 0.015, amp: 0.06, startP: 0.66, bound: 0.3, load: 'chest', yawD: 0.22, side: 0, hScale: 1, cross: 0.7, wrist: 1, fol: 0.55, pitchF: 0.2, rollD: 0 },
   legspin: { brace: 0.4, drive: 0.5, rate: 9.5, ramp: 0.05, stride: 0.36, lean: 0.07, bob: 0.018, amp: 0.06, startP: 0.66, bound: 0.55, load: 'chest', yawD: 0.26, side: 0, hScale: 1, cross: -0.5, wrist: -1, fol: 0.55, pitchF: 0.2, rollD: -0.06 },
@@ -548,7 +548,8 @@ export const BOWL_ACTIONS = ACT;
 const RUN_LEN = { pace: 7.4, spin: 3.8 };
 const END_SLOW = 0.15;   // speed at release as a share of the run speed
 const FOOT_Z = 0.4;      // front foot, ahead of the body, at release (body-frame metres)
-const LEG = 0.93;        // hip to ankle when straight, a little under the sum of thigh and shin
+const LEG = 0.915;       // hip to ankle when straight, a little under the sum of thigh and shin
+const ANKLE = 0.08;      // ankle height over the sole: without it the braced hips sat low and the front knee buckled
 const REM = { pace: 0.2, spin: 0.14 }; // distance the body still travels after the front foot lands
 function rootEase(p, startP) {
   const k = 1 / (startP + (1 - startP) * (1 - (1 - END_SLOW) / 2));
@@ -660,12 +661,14 @@ export function createBowler(scene, { shirt = 0xcc3333 } = {}) {
       const bound = run ? clamp((p - (startP - 0.07)) / 0.1, 0, 1) : 0;
       const jump = Math.sin(Math.PI * bound) * A.bound * TR.boundScale + 0.5 * skip;
 
-      const lunge = run ? 0 : smooth(tAfter / 0.25);
+      // v9.9.1: the dip into the follow-through, then up again (it used to hold the squat until the next ball)
+      const rise = run ? 0 : smooth((tAfter - 0.45) / 0.6);
+      const lunge = run ? 0 : smooth(tAfter / 0.25) * (1 - rise);
       let braceW = 0, braceZ = FOOT_Z;
       let hipsY = (run ? 0.88 + A.bob * Math.sin(phase * 2) + (0.1 + 0.05 * A.bound) * jump - 0.07 * coil : 0.88 - 0.1 * lunge);
       // v8.6 delivery action: lean back into the gather, then drive the chest forward through the release
       const gatherBack = run ? load * (A.load === 'over' ? 0.2 : 0.1) : 0;
-      let pitch = (run ? A.lean * (1 - delivering) : 0) + (run ? 0.2 * smooth(delivering) : 0.2) * (A.drive ?? 1) - gatherBack + A.pitchF * lunge * TR.followLean + 0.08 * coil;
+      let pitch = (run ? A.lean * (1 - delivering) : 0) + (run ? 0.2 * smooth(delivering) : 0.2 * (1 - 0.8 * rise)) * (A.drive ?? 1) - gatherBack + A.pitchF * lunge * TR.followLean + 0.08 * coil;
       // side-on in the gather, the chest opening up to the batter through the release (a pace gather is more side-on than a spinner's)
       const sideOn = run ? load * (A.load === 'over' ? SIDE_ON : SIDE_ON * 0.5) : 0;
       let yaw = -A.yawD * (run ? smooth(delivering) : 1 - smooth(tAfter / 0.5)) - (quirk === 'wide' ? 0.2 : 0) * (run ? smooth(delivering) : 0) + (round ? 0.12 : 0) + sideOn;
@@ -692,13 +695,16 @@ export function createBowler(scene, { shirt = 0xcc3333 } = {}) {
         const f = smooth(tAfter / 0.3);
         footL.set(0.13, 0, FOOT_Z);                                  // front foot planted
         footR.set(-0.13, 0.25 * Math.sin(Math.PI * f), -0.45 + 0.9 * f); // back leg swings through
+        // v9.9.1: as he straightens up, both feet step back under him
+        const step = Math.sin(Math.PI * rise) * 0.09;
+        footL.z -= 0.34 * rise; footL.y += step; footR.z -= 0.4 * rise; footR.y += step * 0.6;
       }
 
       // braced front leg: the hips sit where a straight leg to the planted foot puts them (a spinner braces less)
       {
-        const bw = A.brace === undefined ? 0 : A.brace, hb = Math.sqrt(Math.max(0.2, LEG * LEG - braceZ * braceZ));
+        const bw = (A.brace === undefined ? 0 : A.brace) * (1 - rise), hb = ANKLE + Math.sqrt(Math.max(0.2, LEG * LEG - braceZ * braceZ));
         if (run) hipsY += (hb - hipsY) * braceW * bw;
-        else hipsY += (hb - 0.04 * lunge - hipsY) * bw;
+        else hipsY += (hb - hipsY) * bw;
       }
 
       // arms
@@ -723,7 +729,7 @@ export function createBowler(scene, { shirt = 0xcc3333 } = {}) {
         }
       } else {
         const rel = run ? 1 : 1 - smooth(tAfter / 0.4);
-        const cr = run ? 0 : A.cross * smooth(tAfter / 0.3) * (1 - smooth((tAfter - 0.3) / 0.45)); // arm sweeps across or away after release
+        const cr = run ? 0 : A.cross * smooth(tAfter / 0.3) * (1 - smooth((tAfter - 0.55) / 0.5)); // arm sweeps across or away after release
         const lat = A.side + TR.armOut + (quirk === 'wide' ? 0.3 : 0);
         const swing = Math.abs(Math.sin(a));
         handR.set(-0.28 - lat * (run ? easeIn(delivering) : rel) - A.side * swing * 0.4 + cr + A.wrist * (pace ? 0.07 : 0.16) * (run ? easeIn(delivering) : rel),
@@ -733,7 +739,7 @@ export function createBowler(scene, { shirt = 0xcc3333 } = {}) {
         // front arm reaches up and out then pulls down
         // v8.6: the front arm reaches up and out, then is pulled down into the chest as the bowling arm comes through
         const pull = run ? smooth((delivering - 0.55) / 0.45) : 1;
-        handL.set(0.22 - 0.1 * pull, (run ? 1.05 + 0.55 * lu : 1.0 + 0.55 * lu) - 0.45 * pull * lu, 0.2 + 0.45 * lu - 0.2 * pull * lu);
+        handL.set(0.22 - 0.1 * pull, (run ? 1.05 + 0.8 * lu : 1.0 + 0.8 * lu) - 0.6 * pull * lu, 0.2 + 0.45 * lu - 0.2 * pull * lu);
         if (load > 0) { // the gather: ball in both hands, held together
           const gy = A.load === 'over' ? 1.45 + 0.45 * load : 1.28;
           lerpTo(handR, -0.08, gy, 0.41, load); lerpTo(handL, 0.08, gy, 0.41, load);
@@ -1078,6 +1084,7 @@ export function createFielder(scene, { shirt = 0xe8c21a, pants = 0xf2f2f2, glove
   const api = {
     root, rig,
     setKit: rig.setKit,
+    setHelmet: rig.setHelmet,
     get mode() { return mode; },
     get modeTime() { return modeT; },
     setMode(m) {

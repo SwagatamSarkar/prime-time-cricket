@@ -21,10 +21,18 @@ export function createHumanoid(scene, { helmet = null, pads = false, gloves = fa
   if (pads || gloves) rig.setKit({ pads, gloves: gloves ? 'keeper' : 'batting' });
   if (helmeted) rig.setKit({ headwear: 'helmet', helmetColor: helmet });
 
+  let usual = 'cap', helmetOn = helmeted;
   const setKit = ({ helmet: colour, headwear, ...kit } = {}) => {
     rig.setKit(kit);
+    if (headwear !== undefined) usual = headwear;
     if (helmeted && colour !== undefined) rig.setKit({ helmetColor: colour });
-    if (!helmeted && headwear !== undefined) rig.setKit({ headwear }); // a helmet stays on whatever the player's usual headgear is
+    if ((!helmeted || !helmetOn) && headwear !== undefined) rig.setKit({ headwear }); // a helmet stays on whatever the player's usual headgear is
+  };
+  /** v9.9.1: the keeper takes the helmet off when standing back and wears their usual cap or turban. */
+  const setHelmet = (on) => {
+    if (!helmeted || on === helmetOn) return;
+    helmetOn = on;
+    rig.setKit({ headwear: on ? 'helmet' : usual });
   };
   const footwork = makeFootwork(rig.root);
   const update = (pose) => {
@@ -34,7 +42,7 @@ export function createHumanoid(scene, { helmet = null, pads = false, gloves = fa
 
   return {
     root: rig.root, hips: rig.hips, torso: rig.torso, head: rig.head, lengths: rig.lengths, joints: rig.joints,
-    update, stridePhase: footwork.stridePhase, setLod: rig.setLod, setKit, setMirror: rig.setMirror, setFace: rig.setFace, setVisible: rig.setVisible,
+    update, stridePhase: footwork.stridePhase, setLod: rig.setLod, setKit, setHelmet, setMirror: rig.setMirror, setFace: rig.setFace, setVisible: rig.setVisible,
     get mirrored() { return rig.mirrored; },
     get face() { return rig.face; },
     // what the replay records besides the root: the skinned body, its bones, the hands, shoes and gear

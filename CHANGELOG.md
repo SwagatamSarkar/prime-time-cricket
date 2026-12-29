@@ -1,5 +1,13 @@
 # Changelog
 
+## v9.9.1: Play-test fixes and man of the match (2026-12-29; display only)
+- Upright phones: while a ball is live the scoreboard is the one-line strip (as on a phone held sideways), so it no longer hides the keeper and slips. The radar, tip, speed and Sim buttons sit higher.
+- Round the wicket, the bowler now runs in on that side of the stumps. Before, he started on the other side and crossed behind the umpire, on the non-striker's side.
+- The keeper wears a cap when standing back and a helmet only when up to the stumps.
+- Bowlers bowl bareheaded (a turban stays on).
+- Delivery: the front leg stays braced at release, the front arm reaches higher, the bowling arm follows across the body, and the bowler stands up again instead of holding a squat.
+- The result card names a man of the match (`src/match/motm.js`: runs and boundaries, scoring pace, wickets and runs saved; a small edge to the winning side; super overs not counted).
+
 ## v9.9.0: New figures, a closer portrait view and recorded sounds (2026-12-29; display and sound only)
 - Every player is built on the shared engine rig (`@prime-time/engine` 0.24.0): a smooth body, sculpted faces, fingered hands, a loose kit, and new pads, gloves and helmet. `src/players/humanoid.js` is now a small adapter; the poses in `animation.js` are unchanged. The thigh guard is no longer drawn.
 - Upright phones: the pitch fills the middle of the screen until the ball is hit: a tighter lens (30 degrees, `?pfov=NN` to try others), also while aiming; when bowling the view tilts to the middle of the pitch; the tip and innings card sit above it. Landscape and desktop are unchanged.

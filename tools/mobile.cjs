@@ -213,10 +213,10 @@ async function replayCheck(page, log, fpMod, label, bad, wait) {
   if (got.done.fp !== want) bad(`${label}: the replayed touch match differs from the live one`);
 }
 
-// v9.2.1: the overlap pass. At three phone sizes, in the batting view (a ball live) and the bowling view (aiming), every visible touch button and HUD card
+// v9.2.1: the overlap pass. At three landscape and two portrait phone sizes, in the batting view (a ball live) and the bowling view (aiming), every visible touch button and HUD card
 // is measured: no two may intersect, the top-right buttons must be the topmost thing under their own centre (a tap reaches them), be at least 44 px
 // tall and stay 12 px off the screen's right and top edges. Layout only: it does not prove a real thumb or Safari's edge gestures.
-const OVERLAP_SIZES = [[844, 390], [932, 430], [667, 375]];
+const OVERLAP_SIZES = [[844, 390], [932, 430], [667, 375], [390, 844], [375, 667]];
 // elements that may legitimately sit on one another: the radar and the coach tip are short-lived hints, #lower is a transient card
 const OVERLAP_SELS = ['#score', '#cards #bat1', '#cards #bat2', '#bowlcard', '#lower', '#tDefend', '#tStance', '#tField', '#tMenu', '#tPause', '#tFull', '#tPace', '#tSpin', '#tRelease', '#tStrip', '#bowlpanel', '#delivery', '#radar', '#tCoach', '#simbar'];
 async function overlapPass(browser) {
