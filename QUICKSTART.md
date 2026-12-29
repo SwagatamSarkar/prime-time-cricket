@@ -1,4 +1,4 @@
-# Prime Time Cricket: Quick Start (v9.8.1)
+# Prime Time Cricket: Quick Start (v9.9.0)
 
 Live build (GitHub Pages, from `main`): https://swagatamsarkar.github.io/prime-time-cricket/
 Two-tier grounds: London and Kolkata by hand (`PROFILES`), other large and huge roofed grounds derived (`derivedProfile`), both in `src/stadium/groundprofile.js`; shots with `VENUE=kolkata TIMES=day,night node tools/lookshots.cjs <outdir>` (needs `npx vite preview --port 5199`).
@@ -74,14 +74,15 @@ A match for a script: `__cricket.start({...})`, then wait until `__cricket.match
 
 ## Tools (need `npm run build && npx vite preview --port 5199`)
 - The intro opens with a flyover of the ground's landmark (any tap or key skips it; none under Reduced motion). `V8OFF=flyover` turns it off, `V8OFF=introhold` removes the 2 s pause before the first run-up.
-- Look switches (add to the address): `?oldplayers` (players before v8.29), `?toon` (outline trial), `?flat` and `?plain` (plainer scenery, no moving life).
-- Contact sheet at real Broadcast size (v9.3): `node tools/playersheet.cjs <dir>` (`TIMES=day,night`, `TOON=1`; every figure at 1:1 and 2x for run-up, release, contact, fielding, aftermath).
+- Portrait lens (v9.9, upright phones): `?pfov=NN`, 30 to 75, default 40.
+- The figures come from the shared engine (`@prime-time/engine`, pinned by tag in `package.json`). To try an engine change before releasing it, `npm install ../../Repos/prime-time-engine`, and switch back to a tag before pushing.
+- Look switches (add to the address): `?oldplayers` (players before v8.29), `?flat` and `?plain` (plainer scenery, no moving life).
+- Contact sheet at real Broadcast size (v9.3): `node tools/playersheet.cjs <dir>` (`TIMES=day,night`; every figure at 1:1 and 2x for run-up, release, contact, fielding, aftermath).
 - v9.5 frame tools (each needs the preview server; one at a time): `OUT=dir node tools/impactshots.cjs` (the first six, nudge off, on and Reduced motion), `OUT=dir node tools/nightshots.cjs` (extra floodlit shadows with and without, `TIMES=night,dusk`), `OUT=dir node tools/whitesshots.cjs` (Whites kit against plain, `PAIRS=CAN:UAE`, `KITS=whites`, `TIMES`, `CAMS`). `V8OFF` switches added in v9.5: `sixnudge`, `soundfeel`, `balllook`, `floodshadows`, `grassfx`.
 - v9.6 tools (need the preview server): `OUT=dir node tools/finishshots.cjs` (Standard, High and High without the depth of field at one frozen frame, with draw calls; `TIMES`, `VENUE`), `IDS=dubai TIME=night VIEW=sky node tools/venues.cjs dir` (the skyline from the pitch), `node tools/make_banner.cjs` (writes `docs/banner.jpg` and `public/og.jpg`), `node tools/readmeshots.cjs` (the four README pictures). `V8OFF` switches added in v9.6: `secondary`, `screenfinish`, `dof`, `nonside`. Quality High is where the screen finish lives (`?quality=high`, desktop only).
 - v9.7: the replay's ball-tracking line shows after a bowled or an lbw (`R`, or the automatic wicket replay); to test one on any ball set `__cricket.dbg.trailHow = 'lbw'` before the replay. Pure part: `src/camera/replaytrail.js`; drawing: `src/game/view/replaytrail.js`. Colour-blind cues are always on (chart marker shapes in `src/hud/charts.js` `markSVG`, release-meter zone CSS in `index.html`). `V8OFF=floodshadows` is gone (the extra night shadows are confirmed); `tools/padcheck.cjs` now runs in CI.
 - Over start on a phone (v9.3): `SIDE=bat|bowl OUT=dir node tools/overstart.cjs` (lists every card covering the pitch at each over start, with screenshots).
 - Pull requests run tests, build, smoke, determinism, `tools/fingerprints.cjs` and `tools/mobile.cjs` (v9.3); balance is a warning only.
-- Player sheet: `node tools/playercompare.cjs <dir>` (each figure at real Broadcast size, with and without the outline).
 - Ground cost: `FRAMES=8 PORT=5199 node tools/groundprof.cjs out.json` (slow on software GL).
 - Smoke run (through the intro, both cameras, context loss): `node tools/smoke.cjs` (`ONLY=bowl-classic`, `SHOTS=dir`). About 4 minutes.
 - Pull requests run the tests, build, smoke run, determinism and balance (`.github/workflows/checks.yml`).

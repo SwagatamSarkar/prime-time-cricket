@@ -1,4 +1,4 @@
-# Prime Time Cricket v9.8.1
+# Prime Time Cricket v9.9.0
 
 **Play it now:** https://swagatamsarkar.github.io/prime-time-cricket/ (keyboard, an Xbox controller in Edge, or Casual touch controls on a phone, sideways or upright: tap to swing, swipe to aim)
 
@@ -37,7 +37,7 @@
 - **A finer night and skyline:** warm lit windows and floodlit landmarks at night on every ground; on the High quality tier (desktop) also warmer sunlight, cooler shadows and a light blur on the far skyline in wide shots.
 
 ### Made from code
-- Players, stadiums, crowd, skylines, kit and sound are all generated in code. No third-party model or sound file ships.
+- Players, stadiums, crowd, skylines and kit are generated in code. Bat, glove and crowd sounds are CC0 recordings ([credits](public/assets/CREDITS.md)); no third-party model or picture ships.
 - Every match is seeded and can be replayed exactly (`?seed=N`, `?replay=last`), which also makes bug reports reproducible.
 
 ## Playtesting with friends
@@ -96,7 +96,7 @@ The build uses relative paths, so it runs from any folder. `.github/workflows/pa
 
 ## Credits and licences
 
-- No third-party model or file ships: the players, stadiums, crowd, skylines, kit and sound are all generated in code (v8.6 removed the unverified Xbot model; see `ASSET_MANIFEST.md`).
+- The players, stadiums, crowd, skylines and kit are generated in code. The only third-party files are CC0 sound recordings, credited in [CREDITS.md](public/assets/CREDITS.md) (see `ASSET_MANIFEST.md`).
 - Licence: [all rights reserved](LICENSE). You may play the published game; you may not copy, change, redistribute or sell it without written consent. Three.js and Vite keep their own licences; the build publishes the notices of what it bundles in `third-party-notices.md`.
 
 Every pull request runs the tests and build, the smoke run, determinism (Classic and Broadcast), the 15 sim fingerprints and the emulated-iPhone phone pass (`tools/mobile.cjs`, layout, touch match and replay); balance runs as a warning only. Deploys skip the last two, since the pull request already ran them.

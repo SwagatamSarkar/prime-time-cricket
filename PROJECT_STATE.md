@@ -1,7 +1,7 @@
 # Project State: Prime Time Cricket
 
-**Current version:** v9.8.1 (v9.8.0 "Portrait play" (display only, PR #55, tagged `v9.8.0`; v9.8.1 fixed the splash text), after v9.7.0 "Polish, part three" (merged to `main` as PR #54 and tagged `v9.7.0`; hand-play list `docs/HANDPLAY_v9.7.md`; see `CHANGELOG.md`). Portrait play is not yet checked on a real phone. **Freeze after v9.7 (Sego, 2026-12-21):** no new features while he hand-plays and friends try it; cutscenes (item 12) and key remapping are v9.8 candidates only if feedback asks. Live build: https://swagatamsarkar.github.io/prime-time-cricket/
-**Last updated:** 2026-12-24 (v9.8.0 portrait play, freeze). Current state and working rules are in `HANDOFF.md`; this file holds the architecture and the roadmap. Shipped phases are in `docs/archive/` (`ROADMAP_shipped_phases.md`, `TRIMMED_2026-12-15.md`).
+**Current version:** v9.9.0 (new figures on the shared engine rig, a closer portrait view, recorded CC0 sounds; display and sound only; on `feat/v9.9-figures-portrait`, not merged: see `HANDOFF.md`). Before it: v9.8.1 (v9.8.0 "Portrait play" (display only, PR #55, tagged `v9.8.0`; v9.8.1 fixed the splash text), after v9.7.0 "Polish, part three" (merged to `main` as PR #54 and tagged `v9.7.0`; hand-play list `docs/HANDPLAY_v9.7.md`; see `CHANGELOG.md`). Portrait play is not yet checked on a real phone. **Freeze after v9.7 (Sego, 2026-12-21):** no new features while he hand-plays and friends try it; cutscenes (item 12) and key remapping are v9.8 candidates only if feedback asks. Live build: https://swagatamsarkar.github.io/prime-time-cricket/
+**Last updated:** 2026-12-29 (v9.9.0; the freeze was lifted for this release only). Current state and working rules are in `HANDOFF.md`; this file holds the architecture and the roadmap. Shipped phases are in `docs/archive/` (`ROADMAP_shipped_phases.md`, `TRIMMED_2026-12-15.md`).
 **Goal:** Stylized 3D arcade cricket for personal play, browser-based (Vite + Three.js), because Xbox store cricket games are poorly reviewed. PC first; touch controls for phones are on the roadmap (item 19), and the rest of the iOS track (v12, v13) comes later.
 **Owner:** Sego. A hobby project, all rights reserved (`LICENSE`). All players are fictional; no real names, likenesses or logos.
 
@@ -71,9 +71,9 @@
 | `src/modes/practice.js` | **v6.2, pure.** The nets: `MACHINE_OPTIONS`, `normalizeMachine`, `resolveMachine(m, rnd)` (Random to a concrete ball), `machineSpeed`, `machineVariation`, `MACHINE_ERR`, `ballsLabel`. `rnd` is injectable so v7.0 seeded matches can repeat the sequence |
 | `src/render/fxrender.js` | **v6.1.** Pooled rendering for those effects: sparks, dust and flash sprites, shockwave and bounce rings, ball trail ribbon and streak, `EllipseRing` (the spread ring). No game logic |
 | `src/core/safe.js` | **v5.1, pure.** `finite`, `headLookAngles`, `stepHead`, `approach`: guards that keep NaN out of the rig |
-| `src/audio/audio.js` | `SoundFX`: synthesized SFX and crowd bed |
+| `src/audio/audio.js` | `SoundFX`: CC0 recordings (`SAMPLE_PACK`, files in `public/assets/sfx/`) for bat, gloves and crowd; synthesised effects for the rest and as a fallback |
 | `src/stadium/stadium.js` | Stadium, GPU-animated crowd, floodlights, big screen (score, ticker, chase line), effects, time presets |
-| `src/players/humanoid.js` | Two-bone IK rig (`setKit`, gloves, umpire hat, smoothed head look) |
+| `src/players/humanoid.js` | **v9.9.** Adapter onto the engine's `figure/rig.js` (`createHumanoid`, `CRICKET_BUILD`): turns cricket's options into the rig's. The rig, pads, gloves and helmet live in `prime-time-engine` |
 | `src/players/animation.js` | `createBatter` (a pose per shot; modes stance, run, rest, salute, milestone, out; front, back and out footwork; dismissal moods), `createBowler` (five actions, left-arm, reactions), `createFielder` (ready, run, pick, dive, throw, crouch, keeperTake, bails, appeal, cheer, pump, clap, groan, dejected, umpire signals) |
 | `src/fielding/keeping.js` | **v8.2, pure.** `keeperStance` (up for spin and pace at or under 24 m/s, back for quicks and the death and defensive fields), `keeperZ`, `pullInSlip`, `stumpFactor`, `byeFactor`. |
 | `src/fielding/gather.js` | **v8.2, pure.** Stop, collect or catch: dive, scoop or two hands set; stop reach and misfield odds from the fielding rating; small catch adjustment. |
@@ -119,7 +119,7 @@ Key design decisions:
 - The batter has a middle-stump guard at x = -0.4. The LBW pad zone is x in [-0.7, -0.1], y < 0.7; balls on the leg-stump line hit the pad (LBW if pitched in line), those just outside off/middle are bowled.
 - Run model: run n completes at `runTime(n)`; batters set off once the ball is clear of fielders; `resolveRunning` decides runs and run-outs from fielding time and throw distance. Runners animate on a shared clock (`runners.tau`).
 - Camera stays behind the batter; it pulls back on hits, edges and stumpings. The keeper and slips stand behind the camera on the delivery.
-- Everything is procedural; no third-party file ships (Xbot.glb was removed in v8.6). Persistence is localStorage only.
+- Graphics are procedural. The only third-party files are CC0 sound recordings (v9.9), each listed in `ASSET_MANIFEST.md` and `public/assets/CREDITS.md`. Persistence is localStorage only.
 
 v5 design decisions:
 - **`Match` owns the match, `main.js` only renders it.** `main.js` asks `match.battingSide`/`userBatting` for who bats, `match.inningsOver(live)` for when to stop (all out, overs up, or the chase reaching `target = first innings + 1`), and `match.result()` at the end. `setupSides()` re-dresses rosters, kits, crowd and HUD for each innings.
@@ -149,8 +149,9 @@ v5 design decisions:
 | v9.6 | Polish, part two: secondary motion, High-tier screen finish (split-tone, light Broadcast depth of field), warm night windows, baked AO, shadows for players and ball only, floodlit landmarks, non-striker side, patch fixes, banner | Built on `feat/v9.6-polish`; merges after the docs; hand-play list `docs/HANDPLAY_v9.6.md` |
 | v9.7 | Polish, part three: flags and bunting, tower lights, city glow, floodlight beams, ball tracking after bowled and lbw, colour-blind cues, housekeeping (the last release before a freeze) | Merged (PR #54), tagged `v9.7.0`; hand-play list `docs/HANDPLAY_v9.7.md`. Portrait play followed as v9.8.0 |
 | v9.8 | Portrait play: the rotate card removed; portrait HUD, stacked DRS panel, wider view (display only) | Merged (PR #55), tagged `v9.8.0`; not checked on a real phone |
+| v9.9 | New figures (engine rig), closer portrait view, recorded sounds (display and sound only) | On `feat/v9.9-figures-portrait`; hand-play list `docs/HANDPLAY_v9.9.md` |
 | Later | Cutscene upgrades (walk-on for new batters, match-end card with a player of the match, then wicket, milestone and toss beats), key remapping | Parked behind the freeze: only if feedback asks |
-| v9.9 | High quality tier (v9.6 already gave High its screen finish; the rest later) | Partly done |
+| Later | High quality tier (v9.6 already gave High its screen finish; the rest later) | Partly done |
 | v10 | Modes and input | Partly in "Next items" |
 | v11 to v13 | Touch, iOS web app, native iOS | Minimal touch pulled forward (item 19); the rest later |
 

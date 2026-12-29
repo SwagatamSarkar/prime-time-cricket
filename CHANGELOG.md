@@ -1,5 +1,13 @@
 # Changelog
 
+## v9.9.0: New figures, a closer portrait view and recorded sounds (2026-12-29, branch `feat/v9.9-figures-portrait`; display and sound only)
+- Every player is built on the shared engine rig (`@prime-time/engine` 0.24.0): a smooth body, sculpted faces, fingered hands, a loose kit, and new pads, gloves and helmet. `src/players/humanoid.js` is now a small adapter; the poses in `animation.js` are unchanged. The thigh guard is no longer drawn.
+- Upright phones: a tighter lens until the ball is hit (`?pfov=NN` to try others).
+- Recorded CC0 sounds for bat on ball, mishits, the ball into the gloves, the crowd murmur, applause, cheer, gasp, "ooh" and groan (`public/assets/sfx/`, credited in `public/assets/CREDITS.md`). Each falls back to the old synth sound if it does not load. Bounce, stumps, footsteps and the menu sounds are still synthesised. The first third-party files the game has shipped.
+- The `?toon` and `?flatlight` figure switches and `tools/playercompare.cjs` are gone.
+- No sim code changed; the 15 fingerprints are identical and determinism passes (Classic and Broadcast).
+- Not verified: a real phone, an Xbox, frame rate, how the new sounds sound by ear.
+
 ## v9.8.1: Phone text fix (2026-12-24; display only)
 - The title-screen splash, README and playtest note no longer tell phone players to turn the phone sideways. No sim code changed.
 
