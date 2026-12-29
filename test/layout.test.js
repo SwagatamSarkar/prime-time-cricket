@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { touchOnly, TOUCH_SOON } from '../src/core/layout.js';
 import { drsLayout } from '../src/umpiring/drsview.js';
-import { phoneDrawFov } from '../src/camera/framing.js';
+import { phoneDrawFov, portraitCloseFov, portraitCloseAmount } from '../src/camera/framing.js';
 
 test('touch-only needs a coarse pointer and no fine one', () => {
   assert.equal(touchOnly({ coarse: true, anyFine: false, maxTouchPoints: 5 }), true);
@@ -24,4 +24,19 @@ test('the review panel is narrow and stacked in portrait, unchanged in landscape
   assert.deepEqual(drsLayout(true, 'lbw', 'analyse'), { w: 540, h: 990, type: 1.25 });
   assert.equal(drsLayout(true, 'lbw', 'prompt').h, 540);
   assert.equal(drsLayout(true, 'edge', 'analyse').h, 540);
+});
+
+test('portrait close view: tight before the hit, landscape untouched', () => {
+  const up = 390 / 844, flat = 844 / 390;
+  assert.equal(phoneDrawFov(62, up, 0.75, 1), 40);
+  assert.ok(Math.abs(phoneDrawFov(62, up, 0.75, 0.5) - (74.4 + 40) / 2) < 1e-9);
+  assert.equal(phoneDrawFov(40, flat, 0.75, 1), 30);
+  assert.equal(portraitCloseFov('?pfov=36'), 36);
+  assert.equal(portraitCloseFov('?pfov=5'), 30);
+  assert.equal(portraitCloseFov(''), 40);
+  assert.equal(portraitCloseAmount({ broadcast: true, state: 'bowling', hit: false }), 1);
+  assert.equal(portraitCloseAmount({ broadcast: true, state: 'runup', hit: false }), 0.7);
+  assert.ok(!portraitCloseAmount({ broadcast: true, state: 'aim', hit: false }));
+  assert.ok(!portraitCloseAmount({ broadcast: true, state: 'result', hit: true }));
+  assert.ok(!portraitCloseAmount({ broadcast: false, state: 'bowling', hit: false }));
 });
