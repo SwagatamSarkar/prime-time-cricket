@@ -4,7 +4,7 @@ import { BALL_RED, BALL_WHITE_BODY, SEAM_CREAM, SEAM_GREEN, ballGlow, ballWhite,
 import * as THREE from 'three';
 const _ballTint = new THREE.Color();
 import { updateFloodShadows } from './floodshadows.js';
-import { ENV_K, applyCrowdDetail, ballMesh, camera, dbg, fade, gpuInfo, hemi, innings, mood, post, rim, shadowFocus, simNow, sound, stumpSets, sun, sunDir, tmpDir, visualCam } from '../context.js';
+import { ENV_K, applyCrowdDetail, ballMesh, camera, dbg, fade, fielders, gpuInfo, hemi, innings, mood, post, rim, shadowFocus, simNow, sound, stumpSets, sun, sunDir, tmpDir, visualCam } from '../context.js';
 import { S } from '../state.js';
 import { RIM, drawStripes, flatLook, scene, skylineFor } from './ground.js';
 import { venueById } from '../../stadium/venues.js';
@@ -75,6 +75,7 @@ export function applyTier(t) {
   rim.visible = q.rimLight;
   applyCrowdDetail();
   setCharacterDetail(q.detail);
+  for (const f of fielders) f.anim.rig.setLod(q.detail ? 0 : 1); // v9.9: lighter outfielders on Low only
 }
 export function setQualitySetting(v) {
   S.qualitySetting = normalizeQuality(v);

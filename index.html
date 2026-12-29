@@ -888,7 +888,7 @@
       body.touch-only:not(.in-menu) #score { top: calc(66px + var(--sat)); min-width: 0; max-width: calc(100vw - 32px); }
       body.touch-only #simbar { top: calc(214px + var(--sat)); }
       body.touch-only #radar { top: calc(256px + var(--sat)); width: 96px; height: 96px; }
-      body.touch-only #tCoach, body.touch-only.t-aim #tCoach { top: calc(400px + var(--sat)); width: min(330px, 90vw); }
+      body.touch-only #tCoach, body.touch-only.t-aim #tCoach { top: calc(258px + var(--sat)); left: auto; right: calc(12px + var(--sar)); transform: none; width: min(250px, 66vw); } /* v9.9: above the pitch, right of the radar */
       body.touch-only #cards { left: calc(100px + var(--sal)); right: calc(12px + var(--sar)); }
       body.touch-only #bowlcard { right: calc(12px + var(--sar)); bottom: calc(88px + var(--sab)); }
       body.touch-only #cards .pcard, body.touch-only #bowlcard .pcard { min-width: 0; width: 100%; box-sizing: border-box; font-size: 12px; }
@@ -897,7 +897,8 @@
       body.touch-only #stance { display: none; }
       body.touch-only #delivery { top: calc(258px + var(--sat)); left: auto; right: calc(16px + var(--sar)); transform: none; }
       body.touch-only #banner .t { font-size: 40px; } body.touch-only #banner .s { font-size: 14px; }
-      body.touch-only #splash2 { max-width: 92vw; box-sizing: border-box; }
+      body.touch-only #splash2 { max-width: 92vw; box-sizing: border-box; top: calc(252px + var(--sat)); padding: 6px 20px 6px 14px; } /* v9.9: small and high, off the pitch */
+      body.touch-only #splash2 .t { font-size: 20px; } body.touch-only #splash2 .s { font-size: 11px; }
       /* menu: the Day and Sound buttons get their own strip above the card, so the title no longer covers them */
       body.touch-only.in-menu #topright { z-index: 70; top: calc(10px + var(--sat)); }
       body.touch-only.in-menu #ver { display: none; }

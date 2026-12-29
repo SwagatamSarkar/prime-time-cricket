@@ -1,9 +1,20 @@
-// Synthesized sound effects and crowd ambience (Web Audio). No audio files needed.
+// Sound effects and crowd ambience (Web Audio). v9.9: bat, gloves and crowd are CC0 recordings (public/assets/CREDITS.md);
+// everything else, and any recording that has not loaded, is synthesised here.
 // The AudioContext can only start after a user gesture, so call init() from an input handler.
 
 // The volume slider is a percentage of the game's normal loudness; 100 is what it always was.
 export const FULL_GAIN = 0.8;
 export const normalizeVolume = (v) => (v !== null && v !== '' && Number.isFinite(Number(v)) ? Math.round(Math.max(0, Math.min(100, Number(v)))) : 100);
+
+/** The recordings under public/assets/sfx/: sound name -> file, or variants taken in turn. Each needs a row in ASSET_MANIFEST.md and CREDITS.md. */
+export const SAMPLE_PACK = {
+  bat: ['bat-1.wav', 'bat-2.wav', 'bat-3.wav'], edge: ['edge-1.wav', 'edge-2.wav'], glove: 'glove.wav',
+  bed: 'crowd-bed.mp3', applause: 'applause.mp3', cheer: 'cheer.mp3', gasp: 'gasp.mp3', ooh: 'ooh.mp3', groan: 'groan.mp3',
+};
+/** The crowd bed file holds its loop with this much (s) of itself either side, so the MP3 encoder's padding cannot open a gap. */
+export const BED = { pad: 0.25, loop: 8, gain: 1.6 };
+/** The file for `name` (variants rotate by `n`), or null when the pack has none. Pure. */
+export function sampleFor(pack, name, n = 0) { const v = pack && pack[name]; if (!v) return null; return Array.isArray(v) ? v[Math.abs(n) % v.length] || null : v; }
 
 export class SoundFX {
   constructor() {
@@ -40,6 +51,42 @@ export class SoundFX {
     const d = this.noise.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this._startCrowd();
+    this._loadPack();
+  }
+
+  /** Fetch and decode the recordings in the background; one that fails to load stays synthesised. */
+  _loadPack(base = './assets/sfx/') {
+    this._bufs = {}; this._turn = {};
+    for (const f of new Set(Object.values(SAMPLE_PACK).flat())) {
+      fetch(base + f).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))).then((b) => this.ctx.decodeAudioData(b))
+        .then((buf) => { this._bufs[f] = buf; if (f === SAMPLE_PACK.bed) this._startBed(buf); }).catch(() => { /* stays synth */ });
+    }
+  }
+
+  /** Play a recording; true when one played (so the caller skips the synth). `lowpass` in Hz softens it. */
+  _sample(name, gain = 1, rate = 1, lowpass = 0) {
+    if (!this.ctx || !this._bufs) return false;
+    const n = this._turn[name] || 0, buf = this._bufs[sampleFor(SAMPLE_PACK, name, n)];
+    if (!buf) return false;
+    this._turn[name] = n + 1;
+    const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    src.buffer = buf; src.playbackRate.value = rate; g.gain.value = gain;
+    let out = src;
+    if (lowpass) { const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = lowpass; src.connect(lp); out = lp; }
+    out.connect(g).connect(this.master);
+    src.start();
+    return true;
+  }
+
+  /** The recorded murmur, looped through `crowdGain` so it follows pressure, suspense and the Crowd setting. It replaces most of the noise murmur. */
+  _startBed(buf) {
+    const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    src.buffer = buf; src.loop = true; src.loopStart = BED.pad; src.loopEnd = BED.pad + BED.loop;
+    g.gain.value = BED.gain * this._amb();
+    src.connect(g).connect(this.crowdGain);
+    src.start(0, BED.pad);
+    this._bed = g;
+    if (this._murmur) this._murmur.gain.setTargetAtTime(0.2, this.ctx.currentTime, 0.5);
   }
 
   /** v8.20: silence while a sim runs, without touching your mute setting. */
@@ -150,6 +197,7 @@ export class SoundFX {
     // v9.2: darker and smoother (Sego: the bed sounded like static). Nothing above about 650 Hz, a soft low rumble carries it.
     const murmur = mk([['highpass', 70, 0.5], ['lowpass', 650, 0.5], ['lowpass', 650, 0.5]], 0.6);
     const hush = mk([['lowpass', 260, 0.5]], 1.0);
+    this._murmur = murmur;
     murmur.connect(this.crowdGain);
     hush.connect(this.crowdGain);
     this.crowdGain.connect(this.master);
@@ -164,6 +212,7 @@ export class SoundFX {
   // 0 = off, 1 = normal; scales the crowd bed (cheers still use setExcite).
   setAmbience(a) {
     this.ambience = Math.max(0, Math.min(1.5, a));
+    if (this._bed) this._bed.gain.value = BED.gain * this._amb();
     this._excite = this._excite ?? 0.1;
     this.setExcite(this._excite);
   }
@@ -208,6 +257,11 @@ export class SoundFX {
     const t = this._t();
     const q = Math.max(0.2, quality);
     const pitch = fx ? fx.pitch : 0.6, weight = fx ? fx.weight : 0.6;
+    // recorded: a mishit is the dull knock; a clean hit is brighter and louder the better it is timed
+    if (mishit ? this._sample('edge', 0.8) : this._sample('bat', 0.45 + 0.55 * q, 0.92 + 0.14 * pitch)) {
+      if (!mishit) this._tone(t, 0.14 + 0.05 * weight, { f: 190 + 40 * pitch, f2: 85, gain: 0.1 + 0.15 * weight }); // body under the crack
+      return;
+    }
     if (mishit) {
       this._noise(t, 0.09, { type: 'bandpass', f: 900, q: 1.5, gain: 0.3 });
       this._tone(t, 0.11, { f: 150, f2: 80, gain: 0.3 });
@@ -238,6 +292,7 @@ export class SoundFX {
   gloveThump(vol = 0.6) {
     if (!this.ctx) return;
     const t = this._t(), v = Math.max(0.2, Math.min(1, vol));
+    if (this._sample('glove', 0.3 + 0.6 * v, 0.9 + 0.2 * v)) return;
     this._tone(t, 0.1, { f: 120 + 40 * v, f2: 55, gain: 0.16 + 0.22 * v });
     this._noise(t, 0.05, { type: 'bandpass', f: 1100, f2: 700, q: 1.1, gain: 0.08 + 0.16 * v });
   }
@@ -264,6 +319,10 @@ export class SoundFX {
 
   clap(n = 8, span = 0.9) {
     if (!this.ctx) return;
+    // the recording is not restarted while the last one (or a cheer, which has its own applause) is still sounding
+    const now = Date.now();
+    if (now < (this._clapAt || 0)) return;
+    if (this._amb() > 0 && this._sample('applause', Math.min(1, 0.2 + n / 12) * this._amb())) { this._clapAt = now + 1500; return; }
     const t = this._t();
     for (let i = 0; i < n; i++) {
       this._noise(t + Math.random() * span, 0.05, { type: 'bandpass', f: 1500 + Math.random() * 1200, q: 2, gain: 0.07 + Math.random() * 0.05 });
@@ -277,6 +336,7 @@ export class SoundFX {
   gasp() {
     if (!this.ctx || this._amb() <= 0) return;
     const t = this._t(), a = this._amb();
+    if (this._sample('gasp', 0.6 * a)) return;
     this._noise(t, 0.45, { type: 'bandpass', f: 900, f2: 2200, q: 1.2, gain: 0.16 * a, attack: 0.2 });
   }
 
@@ -284,6 +344,7 @@ export class SoundFX {
   ooh(level = 0.5) {
     if (!this.ctx || this._amb() <= 0) return;
     const t = this._t(), a = this._amb();
+    if (this._sample('ooh', (0.25 + 0.5 * level) * a)) return;
     this._noise(t, 0.9 + level * 0.5, { type: 'bandpass', f: 500, f2: 800, q: 0.9, gain: (0.08 + 0.14 * level) * a, attack: 0.25 });
     this._tone(t, 0.8, { f: 260, f2: 340, type: 'sawtooth', gain: 0.012 * a, attack: 0.25 });
   }
@@ -306,10 +367,13 @@ export class SoundFX {
     if (level <= 0) return;
     const t = this._t();
     const dur = 1.2 + level * 1.8;
-    this._noise(t, dur, { type: 'bandpass', f: 700, f2: 1500, q: 0.6, gain: 0.12 + 0.28 * level, attack: 0.3 });
-    this._noise(t + 0.05, dur * 0.8, { type: 'bandpass', f: 1800, f2: 2600, q: 0.9, gain: 0.05 + 0.12 * level, attack: 0.35 });
-    this._tone(t, dur * 0.7, { f: 300, f2: 420, type: 'sawtooth', gain: 0.012 + 0.02 * level, attack: 0.3 });
-    this.clap(Math.round(6 + level * 16), dur);
+    if (this._sample('cheer', 0.85 * level)) this._clapAt = Date.now() + 1500;
+    else {
+      this._noise(t, dur, { type: 'bandpass', f: 700, f2: 1500, q: 0.6, gain: 0.12 + 0.28 * level, attack: 0.3 });
+      this._noise(t + 0.05, dur * 0.8, { type: 'bandpass', f: 1800, f2: 2600, q: 0.9, gain: 0.05 + 0.12 * level, attack: 0.35 });
+      this._tone(t, dur * 0.7, { f: 300, f2: 420, type: 'sawtooth', gain: 0.012 + 0.02 * level, attack: 0.3 });
+      this.clap(Math.round(6 + level * 16), dur);
+    }
     this.setExcite(0.4 + 0.6 * level);
     this._hotUntil = Date.now() + dur * 1000 + 600;
     setTimeout(() => this.setExcite(this._base ?? 0.1), dur * 1000 + 600);
@@ -318,8 +382,10 @@ export class SoundFX {
   groan() {
     if (!this.ctx || this._amb() <= 0) return;
     const t = this._t();
-    this._noise(t, 1.1, { type: 'lowpass', f: 600, f2: 280, q: 0.8, gain: 0.22 * (0.4 + 0.6 * this._amb()), attack: 0.15 });
-    this._tone(t, 0.9, { f: 330, f2: 170, type: 'sawtooth', gain: 0.03, attack: 0.15 });
+    if (!this._sample('groan', 0.65 * this._amb())) {
+      this._noise(t, 1.1, { type: 'lowpass', f: 600, f2: 280, q: 0.8, gain: 0.22 * (0.4 + 0.6 * this._amb()), attack: 0.15 });
+      this._tone(t, 0.9, { f: 330, f2: 170, type: 'sawtooth', gain: 0.03, attack: 0.15 });
+    }
     this.setExcite(0.35);
     this._hotUntil = Date.now() + 1500;
     setTimeout(() => this.setExcite(this._base ?? 0.1), 1500);

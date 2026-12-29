@@ -38,8 +38,29 @@ export function phoneZoom(search = '') {
 // tightened. Draw time only, like PHONE_ZOOM: no camera position, no sim, no log.
 export const PORTRAIT_WIDEN = 1.2;
 export const PORTRAIT_FOV_MAX = 75;
-export function phoneDrawFov(fov, aspect, zoom = PHONE_ZOOM) {
-  return aspect < 1 ? Math.min(PORTRAIT_FOV_MAX, fov * PORTRAIT_WIDEN) : fov * zoom;
+// v9.9: until the ball is hit, an upright phone gets a tighter lens on the Broadcast view so the batter and bowler read. `close` (0..1)
+// eases between the widened picture and PORTRAIT_CLOSE_FOV. Landscape ignores it. ?pfov=NN tries another value (30 to 75).
+export const PORTRAIT_CLOSE_FOV = 30;
+/** Bowling, upright: the drawn view tilts to the middle of the pitch, so it sits clear of the scoreboard above and the controls below. */
+export const PORTRAIT_PITCH_LOOK = [0, 0.6, 1];
+export function portraitCloseFov(search = '') {
+  const m = /[?&]pfov=([0-9.]+)/.exec(String(search));
+  const v = m ? Number(m[1]) : NaN;
+  return Number.isFinite(v) ? clamp(v, 30, 75) : PORTRAIT_CLOSE_FOV;
+}
+/** How far to tighten (0..1): a delivery on the Broadcast camera with the ball not yet hit. Less in the run-up, or the bowler leaves the side of the screen. */
+export const PORTRAIT_RUNUP_CLOSE = 0.7;
+export function portraitCloseAmount({ broadcast, state, hit }) {
+  if (!broadcast || hit) return 0;
+  if (state === 'aim') return 1; // picking line and length: the pitch is the thing to see
+  if (state === 'ready' || state === 'runup') return PORTRAIT_RUNUP_CLOSE;
+  return state === 'bowling' || state === 'pass' || state === 'result' ? 1 : 0;
+}
+
+export function phoneDrawFov(fov, aspect, zoom = PHONE_ZOOM, close = 0, closeFov = PORTRAIT_CLOSE_FOV) {
+  if (!(aspect < 1)) return fov * zoom;
+  const wide = Math.min(PORTRAIT_FOV_MAX, fov * PORTRAIT_WIDEN);
+  return wide + (Math.min(wide, closeFov) - wide) * clamp(close, 0, 1);
 }
 
 // Broadcast camera home position (behind the batter, above the stumps).

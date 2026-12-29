@@ -1,7 +1,7 @@
 // v9.3 contact sheet: every figure at its REAL Broadcast size (a 1440x900 window, the camera Sego plays on), cropped 1:1 and doubled, for several
 // moments of a ball and each time of day. This is the look gate for player work: judge motion and colour blocking here, not in a close-up.
 // Needs `npm run build && npx vite preview --port 5199`.
-// Usage: node tools/playersheet.cjs <outdir>   env: PORT, VENUE, TIMES (default day,night), W, H, TOON=1 (outline pass on), SEED
+// Usage: node tools/playersheet.cjs <outdir>   env: PORT, VENUE, TIMES (default day,night), W, H, SEED
 // Writes <time>-<moment>.png (the whole frame, UI hidden) and sheet-<time>.png (crops per figure per moment, 1:1 then 2x), and prints each figure's pixel height.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -25,7 +25,7 @@ const MOMENTS = [
     page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
     page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 200)); });
     await page.addInitScript(() => { try { localStorage.setItem('cricket-camera', 'broadcast'); } catch {} });
-    await page.goto(`http://localhost:${process.env.PORT || 5199}/?nosplash&notutorial&quality=standard&seed=${process.env.SEED || 5}${process.env.TOON ? '&toon' : ''}`);
+    await page.goto(`http://localhost:${process.env.PORT || 5199}/?nosplash&notutorial&quality=standard&seed=${process.env.SEED || 5}`);
     await page.waitForFunction(() => window.__cricket && window.__cricket.menu);
     await page.evaluate(([venue, time]) => {
       const c = window.__cricket; c.dbg.skipIntro = true; c.dbg.autoplay = true; c.dbg.toss = { userWins: true, decision: 'bat' };

@@ -275,10 +275,13 @@ test('ASSET_MANIFEST.md lists every file in public/ and nothing that is missing'
   const listed = [...md.matchAll(/^\|\s*`(public\/[^`]+)`/gm)].map((m) => m[1]);
   for (const f of files) assert.ok(listed.includes(f), `${f} is not in ASSET_MANIFEST.md`);
   for (const f of listed) assert.ok(files.includes(f), `${f} is in the manifest but not in public/`);
-  // v8.6: no third-party asset ships. v9.6: a file in public/ is allowed only when its manifest row says "Own work" (the licence column).
+  // v9.9: a file in public/ is our own work, or a CC0 recording that CREDITS.md names with its source.
+  const credits = files.includes('public/assets/CREDITS.md') ? fs.readFileSync(path.join(root, 'public/assets/CREDITS.md'), 'utf8') : '';
   for (const f of files) {
     const row = md.split('\n').find((l) => l.startsWith(`| \`${f}\``)) ?? '';
-    assert.equal(row.split('|')[4]?.trim(), 'Own work', `${f}: licence status must be "Own work" (no third-party file ships)`); // cells: '', file, what, source, licence, used
+    const licence = row.split('|')[4]?.trim(); // cells: '', file, what, source, licence, used
+    assert.ok(licence === 'Own work' || licence === 'CC0', `${f}: licence must be "Own work" or "CC0", not "${licence}"`);
+    if (licence === 'CC0') assert.ok(credits.includes(`| ${f.replace('public/assets/', '')} |`), `${f} is not credited in CREDITS.md`);
   }
 });
 

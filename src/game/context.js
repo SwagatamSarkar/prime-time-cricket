@@ -238,6 +238,7 @@ export const bowlerStart = new THREE.Vector3(0.6, 0, BOWL_Z - 7);
 export const RUN_WIDE_PACE = 3.6, RUN_WIDE_SPIN = 2.4; // v8.7.3: he runs in from off to the side (a slight diagonal) so the umpire can stand directly behind the stumps; the release point is unchanged
 export const fielders = Array.from({ length: 9 }, (_, i) => {
   const anim = createFielder(scene);
+  anim.rig.setLod(QUALITY[S.tier].detail ? 0 : 1); // v9.9: on Low only, a lighter outfielder; Standard and High keep every detail
   anim.setKit({ skin: SKINS[i % SKINS.length] });
   return { mesh: anim.root, anim, home: new THREE.Vector3(), role: 'field', skill: 0.7 + 0.04 * (i % 4) };
 });

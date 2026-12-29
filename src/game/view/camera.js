@@ -19,7 +19,7 @@ import { endIntro } from '../flow/matchflow.js';
 import { showScorecard } from '../flow/results.js';
 import { menuOrbit } from '../../menu/matchday.js';
 import { drawScene, followShadow, menuReduced, updateCrowd } from './environment.js';
-import { AIM_LOOK, fovForAspect, hitCameraTarget, phoneDrawFov, phoneZoom } from '../../camera/framing.js';
+import { AIM_LOOK, fovForAspect, hitCameraTarget, phoneDrawFov, phoneZoom, portraitCloseFov, portraitCloseAmount, PORTRAIT_PITCH_LOOK } from '../../camera/framing.js';
 import { updateCue } from '../play/ballplay.js';
 import { captureBall } from './replaycontrol.js';
 
@@ -209,12 +209,22 @@ export function stepCamera(now, dt) {
   }
   if (!bcActive) { S.bcPosInit = false; S.wantHfov = S.state === 'intro' ? S.camHfov : S.state === 'outro' || S.state === 'finished' ? RUNUP_HFOV : 72; if (S.state !== 'menu' && S.state !== 'toss' && S.state !== 'intro' && S.state !== 'outro' && S.state !== 'finished') {} else shadowCam.copy(camera.position); }
   document.body.classList.toggle('bc', bcActive);
+  // v9.9 portrait close view (drawn picture only): ease in for the delivery, ease out at the hit; the wide shot is a cut, so snap there
+  const close = portraitCloseAmount({ broadcast: bcActive, state: S.state, hit: !!S.hitInfo });
+  S.closeK = !bcActive || S.wideCut ? 0 : (S.closeK || 0) + (close - (S.closeK || 0)) * Math.min(1, kf(4));
   if (Math.abs(S.camHfov - S.wantHfov) > 0.01) { S.camHfov += (S.wantHfov - S.camHfov) * Math.min(1, kf(S.wantHfov < S.camHfov ? 6 : 3)); camera.fov = S.camHfov < 60 ? lensFov(camera.aspect, S.camHfov) : fovForAspect(camera.aspect, S.camHfov); camera.updateProjectionMatrix(); }
   camera.lookAt(lookNow);
   if (window.__cricket.camOverride) { // debugging aid: { pos:[x,y,z], look:[x,y,z] }
     camera.position.set(...window.__cricket.camOverride.pos);
     camera.lookAt(...window.__cricket.camOverride.look);
   }
+}
+const drawQuat = new THREE.Quaternion(), tiltDir = new THREE.Vector3(), pitchDir = new THREE.Vector3();
+/** Turn the camera `k` (0..1) of the way from where it looks to the middle of the pitch. */
+export function tiltToPitch(cam, k) {
+  cam.getWorldDirection(tiltDir);
+  pitchDir.set(...PORTRAIT_PITCH_LOOK).sub(cam.position).normalize();
+  cam.lookAt(tiltDir.lerp(pitchDir, Math.min(1, k)).add(cam.position));
 }
 // tick phase: effects, crowd, draw and the ball recorder
 export function renderFrame(now, dt, rawDt, fo, doRender) {
@@ -228,10 +238,13 @@ export function renderFrame(now, dt, rawDt, fo, doRender) {
     const sx = fo ? fo.shake[0] : 0, sy = fo ? fo.shake[1] : 0, zoom = fo ? fo.zoom : 0;
     if (sx || sy) { camera.position.x += sx; camera.position.y += sy; }
     const fov0 = camera.fov, phone = document.body.classList.contains('touch-only'); // v8.36: phones draw a tighter picture, wider when upright (visual only)
-    const drawFov = phone ? phoneDrawFov(fov0, camera.aspect, (S.phoneZoom ??= phoneZoom(location.search))) : fov0;
+    const drawFov = phone ? phoneDrawFov(fov0, camera.aspect, (S.phoneZoom ??= phoneZoom(location.search)), S.closeK, (S.closeFov ??= portraitCloseFov(location.search))) : fov0;
     if (zoom > 0 || drawFov !== fov0) { camera.fov = drawFov - zoom; camera.updateProjectionMatrix(); }
+    const tilt = phone && camera.aspect < 1 && !S.userBatting && S.closeK > 0 ? S.closeK : 0; // v9.9: upright and bowling, centre the pitch (this frame only)
+    if (tilt) { drawQuat.copy(camera.quaternion); tiltToPitch(camera, tilt); }
     followShadow();
     drawScene();
+    if (tilt) camera.quaternion.copy(drawQuat);
     if (zoom > 0 || drawFov !== fov0) { camera.fov = fov0; camera.updateProjectionMatrix(); }
     if (sx || sy) { camera.position.x -= sx; camera.position.y -= sy; }
   }
