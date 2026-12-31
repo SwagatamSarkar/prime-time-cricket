@@ -1,5 +1,10 @@
 # Changelog
 
+## v9.10.1: a home-screen icon (2026-12-31; display only)
+- A tab icon and a phone home-screen icon: a ball over the pitch. There was none before.
+- Play is unchanged.
+- Not verified: a real phone. A shortcut added earlier may keep its old picture until it is removed and added again.
+
 ## v9.10.0: Prime Time Games intro (2026-12-30; display only)
 - On opening: tap, the four sports' balls form Prime Time Games, then an animated logo for this game. A tap or key moves on. About 6 seconds, with sound.
 - Skipped by ?nosplash, ?intro=off, ?autostart and automated browsers; ?intro=on forces it.

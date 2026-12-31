@@ -6,8 +6,11 @@ The single current handoff. Keep it short and current: replace old state instead
 
 Sego is a hobbyist who plays on a MacBook Air M2 and reports by hand-play. He works directly in this folder in VS Code. Repo `SwagatamSarkar/prime-time-cricket` (local folder `prime-time-cricket`). Read a file before you overwrite it, and do not delete anything he has not asked about.
 
-## State (2026-12-29): v9.9.1 on branch `fix/portrait-score-strip`, engine `v0.24.0`
-- **v9.9.1** (display only, from Sego's play test): portrait scoreboard strip, run-up side round the wicket, bareheaded bowlers, keeper cap when back, delivery action, man of the match (`src/match/motm.js`). Not merged yet: Sego looks at frames first. Not checked on a real phone.
+## State (2026-12-31): v9.10.1
+- **v9.10.0** added the Prime Time Games intro (`src/intro.js`, `?intro=on` to force it); **v9.10.1** a home-screen icon (`public/`). Display only.
+
+## Earlier state (2026-12-29): v9.9.1, engine `v0.24.0`
+- **v9.9.1** (display only, from Sego's play test): portrait scoreboard strip, run-up side round the wicket, bareheaded bowlers, keeper cap when back, delivery action, man of the match (`src/match/motm.js`). Merged in PR #60. Not checked on a real phone.
 - `tools/bowlshots.cjs` draws the bowler without a body in the early run-up frames; the game itself draws them fully (checked 2026-12-29).
 - **v9.9.0** (display and sound only): every figure on the shared engine rig with planted feet (`src/players/footwork.js`), portrait phones show the pitch in the middle of the screen until the ball is hit (`?pfov=NN`, default 30; tilts to mid-pitch when bowling), CC0 recordings for bat, gloves and crowd. 15 fingerprints identical. Sego approved the portrait frames (2026-12-29) and asked for the merge; release goes through the pull request's checks.
 - **Owed for v9.9:** `docs/HANDPLAY_v9.9.md` (nothing was tried on a real phone or Xbox; the new sounds were picked by waveform, not by ear).
