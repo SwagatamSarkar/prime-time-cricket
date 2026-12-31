@@ -1,3 +1,3 @@
-export const VERSION = '9.9.1';
-export const VERSION_LABEL = 'v9.9.1';
+export const VERSION = '9.10.0';
+export const VERSION_LABEL = 'v9.10.0';
 export const BUILD_ID = typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : 'dev'; // the git commit, set by vite.config.js

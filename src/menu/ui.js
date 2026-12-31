@@ -827,7 +827,7 @@ export function initMenu({ onStart, onPractice, onPreview, onVenue, onWeather, o
     { const v = venueById(cfg.venue); $('#m-q-sum').textContent = setupSummary(cfg, (d) => difficultyOf(d).label) + ' · ' + (v ? v.city : 'Random ground'); }
   };
   let screen = 'home', leaguesFrom = 'home';
-  let splashT0 = 0, splashRaf = 0, splashReady = false, splashDone = false;
+  let passSplash = false, splashT0 = 0, splashRaf = 0, splashReady = false, splashDone = false;
   const go = (action) => {
     let to = nextScreen(screen, action, leaguesFrom);
     if (action === 'continue' && screen === 'splash' && to === 'home' && openSetupAfterSplash) { openSetupAfterSplash = false; to = 'setup'; setTab('teams'); }
@@ -852,6 +852,7 @@ export function initMenu({ onStart, onPractice, onPreview, onVenue, onWeather, o
     splashLetters.forEach((el, i) => el.classList.toggle('in', i < m.reveal));
     $('#m-sp-bar').style.width = `${Math.round(m.progress * 100)}%`;
     if (m.canContinue && !splashDone) { splashDone = true; $('#m-sp-prompt').textContent = document.body.classList.contains('touch-only') ? 'Tap to continue' : 'Press any key or click'; root.classList.add('sp-ready'); }
+    if (m.canContinue && passSplash) { passSplash = false; go('continue'); return; }
     splashRaf = requestAnimationFrame(splashFrame);
   }
   const startSplash = () => {
@@ -889,6 +890,8 @@ export function initMenu({ onStart, onPractice, onPreview, onVenue, onWeather, o
     // 'splash' | 'home' | 'setup' | 'settings'
     go: (name) => (name === 'splash' ? startSplash() : setScreen(name)),
     setReady() { splashReady = true; },
+    /** The intro has been watched: go on from the title screen as soon as it may. */
+    skipSplash() { passSplash = true; sound?.init(); },
     // Menu key handling: returns true when the key was used (Space/Enter plays, Escape goes back, any key ends the splash).
     onKey(key) {
       if (screen === 'setup' && ['1', '2', '3'].includes(key)) { setTab(['teams', 'ground', 'rules'][+key - 1]); sound?.ui(); return true; }

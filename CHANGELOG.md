@@ -1,5 +1,11 @@
 # Changelog
 
+## v9.10.0: Prime Time Games intro (2026-12-30; display only)
+- On opening: tap, the four sports' balls form Prime Time Games, then an animated logo for this game. A tap or key moves on. About 6 seconds, with sound.
+- Skipped by ?nosplash, ?intro=off, ?autostart and automated browsers; ?intro=on forces it.
+- Play is unchanged.
+- Not verified: a real phone, sound, and smoothness while the 3D scene loads.
+
 ## v9.9.1: Play-test fixes and man of the match (2026-12-29; display only)
 - Upright phones: while a ball is live the scoreboard is the one-line strip (as on a phone held sideways), so it no longer hides the keeper and slips. The radar, tip, speed and Sim buttons sit higher.
 - Round the wicket, the bowler now runs in on that side of the stumps. Before, he started on the other side and crossed behind the umpire, on the non-striker's side.
