@@ -1,4 +1,4 @@
-# Prime Time Cricket: Quick Start (v9.9.1)
+# Prime Time Cricket: Quick Start (v9.10.1)
 
 Live build (GitHub Pages, from `main`): https://swagatamsarkar.github.io/prime-time-cricket/
 Two-tier grounds: London and Kolkata by hand (`PROFILES`), other large and huge roofed grounds derived (`derivedProfile`), both in `src/stadium/groundprofile.js`; shots with `VENUE=kolkata TIMES=day,night node tools/lookshots.cjs <outdir>` (needs `npx vite preview --port 5199`).
@@ -22,6 +22,8 @@ Other commands:
 | `npm run preview` | Serve the production build locally |
 
 ## Playing
+`?intro=on` forces the Prime Time Games intro (it is skipped for automated browsers) and `?intro=off` skips it.
+
 1. Pick a league (International, or Indian, Australian, English, Caribbean, South African or New Zealand T20), your team, an opponent, overs (2/5/10/20), difficulty (Easy/Medium/Hard) and time of day (**Change setup**). Your record is shown on the home screen.
    **Ball marker** (On by default; also switched in the H panel during play) shows where the ball will bounce when you bat, and your target and spread when you bowl. **Motion: Reduced** halves camera shake and flashes.
 2. Press **Play match** or Space. **Toss:** call heads (**1**) or tails (**2**). If you win, choose bat (**1**) or bowl (**2**); if the AI wins it chooses.
