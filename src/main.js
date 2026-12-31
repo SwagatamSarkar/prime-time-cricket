@@ -1,5 +1,5 @@
 import './game/view/ground.js';
-import './game/context.js';
+import './game/context.js'; import { playIntro } from './intro.js';
 import { scene } from './game/view/ground.js';
 import { CAM_HOME, aiCaptain, badChanges, ball, ballMesh, batters, bowlerAnim, camera, chaseLine, coach, dbg, errorLog, fade, fielders, fx, fxOn, fxr, glGuard, hidePitchMap, holdPoint, innings, keeper, keyRel, keys, lat, logStorage, markerOn, menu, mood, netsEl, order, perfEl, perfStats, sessionStats, post, recorder, runners, setupHist, shadowCam, showTiming, simNow, simStep, sound, spreadRing, stats, tutSeen, umpire, urlParams } from './game/context.js';
 import { $, hud } from './game/hud/hud.js';
@@ -301,6 +301,6 @@ window.__cricket = {
 if (urlParams.get('replay') === 'last') { const l = loadLog(logStorage); if (l.ok) setTimeout(() => startReplay(l.log), 0); }
 menu.show();
 menu.setReady();
-if (!urlParams.has('nosplash')) menu.go('splash'); // v6.4: splash once per page load (add ?nosplash to skip)
+if (!urlParams.has('nosplash')) { menu.go('splash'); playIntro('cricket', () => menu.skipSplash()); } // once per page load (?nosplash skips): the title, with the Prime Time Games intro over it
 updateButtons();
 requestAnimationFrame(frame);
