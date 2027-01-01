@@ -244,6 +244,7 @@ export function renderFrame(now, dt, rawDt, fo, doRender) {
     if (tilt) { drawQuat.copy(camera.quaternion); tiltToPitch(camera, tilt); }
     followShadow();
     drawScene();
+    if (!S.venueDrawn) { S.venueDrawn = true; document.body.classList.add('ptg-venue'); } // the intro may now show the ground behind its logo
     if (tilt) camera.quaternion.copy(drawQuat);
     if (zoom > 0 || drawFov !== fov0) { camera.fov = fov0; camera.updateProjectionMatrix(); }
     if (sx || sy) { camera.position.x -= sx; camera.position.y -= sy; }
