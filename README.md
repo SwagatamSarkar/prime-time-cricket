@@ -1,4 +1,4 @@
-# Prime Time Cricket v9.11.0
+# Prime Time Cricket v9.12.0
 
 **Play it now:** https://swagatamsarkar.github.io/prime-time-cricket/ (keyboard, an Xbox controller in Edge, or Casual touch controls on a phone, sideways or upright: tap to swing, swipe to aim)
 
@@ -29,7 +29,7 @@ It opens with a short Prime Time Games intro (tap or press a key to move on; `?i
 - Twenty international sides plus six franchise T20 leagues (India, Australia, England, West Indies, South Africa, New Zealand).
 - Matches of 2, 5, 10 or 20 overs on Easy, Medium or Hard, with your record saved.
 - **Daily match** (the same sides, ground and seed for everyone on a given day and build) and **share links**: *Copy link* on the setup screen gives a link that opens the same setup and seed. A link from another build says the seed may play differently.
-- Best-of-3 or 5 series, ten one-over challenges, nets practice, and sim an over, 5 or 10 overs, or the rest of the innings.
+- Best-of-3 or 5 series, ten one-over challenges, nets practice, **Learn to play** lessons in the nets, and sim an over, 5 or 10 overs, or the rest of the innings.
 
 ### Atmosphere
 - **80 fictional grounds in 30 countries**, each with its own stadium and skyline: mountains, harbours, lighthouses, towers and more.
