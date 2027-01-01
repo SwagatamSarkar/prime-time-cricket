@@ -966,6 +966,8 @@
       #introSub .im, #introSub .it { display: block; text-wrap: balance; }
       #introSub .it { margin-top: 6px; letter-spacing: 1.5px; }
     }
+    /* phones: "skip" sits in the lower letterbox bar, under every card */
+    @media (max-aspect-ratio: 3/4), (max-height: 480px) { .introskip { right: 16px; bottom: max(calc(4.5% - 9px), var(--sab)); } }
 </style>
 </head>
 <body>
