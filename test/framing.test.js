@@ -46,3 +46,11 @@ test('the intro flyover ends where the play camera starts', () => {
   const cam = homePosition();
   assert.deepEqual(HOME_POS, cam);
 });
+
+test('a wide screen with a mouse draws the Broadcast view tighter until the hit, and nowhere else', async () => {
+  const { wideScreenZoom } = await import('../src/camera/framing.js');
+  const at = (o) => wideScreenZoom({ broadcast: true, phone: false, aspect: 16 / 9, wide: false, state: 'bowling', ...o });
+  assert.ok(at() < 0.9);
+  assert.ok(at({ state: 'runup' }) > at() && at({ state: 'runup' }) < 1);
+  for (const off of [{ phone: true }, { broadcast: false }, { wide: true }, { aspect: 1 }, { state: 'aim' }, { state: 'hit' }]) assert.equal(at(off), 1);
+});

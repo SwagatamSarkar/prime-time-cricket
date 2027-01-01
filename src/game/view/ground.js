@@ -57,10 +57,12 @@ export function drawStripes(venueId) {
   const c = stripeMesh.userData.canvas, S = c.width, g = c.getContext('2d'), img = g.createImageData(S, S), d = img.data;
   const plan = stripePlan(venueId), half = BOUNDARY + 3, mpp = (half * 2) / S, a = 0.048 * plan.contrast; // alpha of one band (subtle)
   stripeMesh.userData.plan = plan;
+  const fine = { ...plan, width: plan.width / 4 };
   for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) {
     const x = (px + 0.5) * mpp - half, z = (py + 0.5) * mpp - half, i = (py * S + px) * 4;
     if (Math.hypot(x, z) > BOUNDARY + 2.5) { d[i + 3] = 0; continue; }
-    if (bandAt(plan, x, z)) { d[i] = 190; d[i + 1] = 235; d[i + 2] = 130; d[i + 3] = a * 255; } else { d[i] = 14; d[i + 1] = 50; d[i + 2] = 22; d[i + 3] = a * 255 * 0.9; }
+    const k = bandAt(fine, x, z) ? 1.3 : 0.75; // the separate passes of the mower inside each band
+    if (bandAt(plan, x, z)) { d[i] = 190; d[i + 1] = 235; d[i + 2] = 130; d[i + 3] = a * 255 * k; } else { d[i] = 14; d[i + 1] = 50; d[i + 2] = 22; d[i + 3] = a * 255 * 0.9 * k; }
   }
   g.putImageData(img, 0, 0); stripeMesh.userData.tex.needsUpdate = true;
 }
@@ -84,6 +86,13 @@ if (!/[?&]plain\b/.test(location.search)) {
   if (!flatLook) { blob(S / 2, S / 2, 15 * mpp, 26 * mpp, '150,160,80', 0.2); blob(S / 2, S / 2, 12 * mpp, 21 * mpp, '160,150,85', 0.16); } // v8.10: dry, thinned grass in a wide patch around the square
   blob(S / 2, S / 2, 9 * mpp, 17 * mpp, '150,125,80', flatLook ? 0.34 : 0.4); // dusty square around the pitch
   for (const sgn of [-1, 1]) { blob(S / 2, S / 2 + sgn * 12 * mpp, 5 * mpp, 3.4 * mpp, '140,112,70', 0.42); blob(S / 2 + 1.4 * mpp, S / 2 + sgn * 15.5 * mpp, 2.6 * mpp, 2 * mpp, '120,95,60', 0.3); } // creases and bowlers' follow-through
+  // the square: the other strips beside the match pitch, some rolled and pale, some used and patchy, with their old creases
+  [[-9.4, 0.09], [-6.2, 0.18], [6.2, 0.14], [9.4, 0.07]].forEach(([off, a]) => {
+    const w = 2.9 * mpp, len = 22 * mpp, x = S / 2 + off * mpp - w / 2, y = S / 2 - len / 2;
+    g.fillStyle = `rgba(176,158,100,${a})`; g.fillRect(x, y, w, len);
+    for (const end of [0.16, 0.84]) blob(x + w / 2, y + len * end, w * 0.42, w * 0.9, '140,112,70', a);
+    g.fillStyle = 'rgba(235,235,225,0.13)'; for (const end of [0.06, 0.94]) g.fillRect(x, y + len * end, w, 1);
+  });
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const wearOut = new THREE.Mesh(new THREE.PlaneGeometry(BOUNDARY * 2, BOUNDARY * 2).rotateX(-Math.PI / 2),
     new THREE.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));

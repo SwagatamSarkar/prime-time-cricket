@@ -72,6 +72,15 @@ export function makePitch(THREE, { w = 256, h = 1024, seed = 5 } = {}) {
       g.fillStyle = `rgba(${70 + r() * 30},${110 + r() * 30},${50},${0.35 + r() * 0.3})`; g.fillRect(x, y, 2 + r() * 4, 2 + r() * 8);
     }
   }
+  for (const end of [0, 1]) { // use: ball marks on a good length, boot scuffs at the crease and the bowler's footholes
+    const at = (v) => (end ? h - v : v);
+    for (let i = 0; i < 70; i++) { // small dark and reddish dots where the ball has landed
+      g.fillStyle = r() < 0.5 ? `rgba(120,50,35,${0.18 + r() * 0.2})` : `rgba(90,65,40,${0.18 + r() * 0.2})`;
+      g.beginPath(); g.ellipse(w * (0.3 + r() * 0.4), at(h * (0.14 + r() * 0.17)), 1.5 + r() * 2.5, 2 + r() * 4, 0, 0, Math.PI * 2); g.fill();
+    }
+    for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(105,75,45,${0.1 + r() * 0.18})`; g.fillRect(w * (0.28 + r() * 0.44), at(h * (0.045 + r() * 0.04)), 1 + r() * 3, 4 + r() * 10); }
+    for (const side of [0.24, 0.72]) for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(80,55,32,${0.12 + r() * 0.16})`; g.beginPath(); g.ellipse(w * (side + (r() - 0.5) * 0.14), at(h * (0.02 + r() * 0.045)), 2 + r() * 5, 3 + r() * 9, 0, 0, Math.PI * 2); g.fill(); }
+  }
   // fine height noise so the clay catches the sun
   for (let i = 0; i < w * h; i++) ht[i] = r() * 0.6;
   for (let i = 0; i < 900; i++) { const x = (r() * w) | 0, y = (r() * h) | 0; for (let k = 0; k < 6; k++) ht[((y + k) % h) * w + x] += 0.8; }

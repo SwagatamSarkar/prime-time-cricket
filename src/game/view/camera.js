@@ -19,7 +19,7 @@ import { endIntro } from '../flow/matchflow.js';
 import { showScorecard } from '../flow/results.js';
 import { menuOrbit } from '../../menu/matchday.js';
 import { drawScene, followShadow, menuReduced, updateCrowd } from './environment.js';
-import { AIM_LOOK, fovForAspect, hitCameraTarget, phoneDrawFov, phoneZoom, portraitCloseFov, portraitCloseAmount, PORTRAIT_PITCH_LOOK } from '../../camera/framing.js';
+import { AIM_LOOK, fovForAspect, hitCameraTarget, phoneDrawFov, phoneZoom, portraitCloseFov, portraitCloseAmount, wideScreenZoom, PORTRAIT_PITCH_LOOK, WIDE_LIFT, WIDE_ZOOM_BALL } from '../../camera/framing.js';
 import { updateCue } from '../play/ballplay.js';
 import { captureBall } from './replaycontrol.js';
 
@@ -211,6 +211,8 @@ export function stepCamera(now, dt) {
   document.body.classList.toggle('bc', bcActive);
   // v9.9 portrait close view (drawn picture only): ease in for the delivery, ease out at the hit; the wide shot is a cut, so snap there
   const close = portraitCloseAmount({ broadcast: bcActive, state: S.state, hit: !!S.hitInfo });
+  const wz = wideScreenZoom({ broadcast: bcActive, phone: document.body.classList.contains('touch-only'), aspect: camera.aspect, wide: S.wideCut, state: S.state });
+  S.wideK = !bcActive || S.wideCut ? 1 : (S.wideK || 1) + (wz - (S.wideK || 1)) * Math.min(1, kf(4));
   S.closeK = !bcActive || S.wideCut ? 0 : (S.closeK || 0) + (close - (S.closeK || 0)) * Math.min(1, kf(4));
   if (Math.abs(S.camHfov - S.wantHfov) > 0.01) { S.camHfov += (S.wantHfov - S.camHfov) * Math.min(1, kf(S.wantHfov < S.camHfov ? 6 : 3)); camera.fov = S.camHfov < 60 ? lensFov(camera.aspect, S.camHfov) : fovForAspect(camera.aspect, S.camHfov); camera.updateProjectionMatrix(); }
   camera.lookAt(lookNow);
@@ -238,14 +240,17 @@ export function renderFrame(now, dt, rawDt, fo, doRender) {
     const sx = fo ? fo.shake[0] : 0, sy = fo ? fo.shake[1] : 0, zoom = fo ? fo.zoom : 0;
     if (sx || sy) { camera.position.x += sx; camera.position.y += sy; }
     const fov0 = camera.fov, phone = document.body.classList.contains('touch-only'); // v8.36: phones draw a tighter picture, wider when upright (visual only)
-    const drawFov = phone ? phoneDrawFov(fov0, camera.aspect, (S.phoneZoom ??= phoneZoom(location.search)), S.closeK, (S.closeFov ??= portraitCloseFov(location.search))) : fov0;
+    const drawFov = phone ? phoneDrawFov(fov0, camera.aspect, (S.phoneZoom ??= phoneZoom(location.search)), S.closeK, (S.closeFov ??= portraitCloseFov(location.search))) : fov0 * (S.wideK || 1);
     if (zoom > 0 || drawFov !== fov0) { camera.fov = drawFov - zoom; camera.updateProjectionMatrix(); }
     const tilt = phone && camera.aspect < 1 && !S.userBatting && S.closeK > 0 ? S.closeK : 0; // v9.9: upright and bowling, centre the pitch (this frame only)
-    if (tilt) { drawQuat.copy(camera.quaternion); tiltToPitch(camera, tilt); }
+    const lift = (1 - (S.wideK || 1)) / (1 - WIDE_ZOOM_BALL) * WIDE_LIFT; // the tighter wide-screen view dips a little, so the bowler's end clears the score bar
+    if (tilt || lift > 0) drawQuat.copy(camera.quaternion);
+    if (tilt) tiltToPitch(camera, tilt);
+    if (lift > 0) camera.rotateX(-lift * (camera.fov * Math.PI) / 180);
     followShadow();
     drawScene();
     if (!S.venueDrawn) { S.venueDrawn = true; document.body.classList.add('ptg-venue'); } // the intro may now show the ground behind its logo
-    if (tilt) camera.quaternion.copy(drawQuat);
+    if (tilt || lift > 0) camera.quaternion.copy(drawQuat);
     if (zoom > 0 || drawFov !== fov0) { camera.fov = fov0; camera.updateProjectionMatrix(); }
     if (sx || sy) { camera.position.x -= sx; camera.position.y -= sy; }
   }

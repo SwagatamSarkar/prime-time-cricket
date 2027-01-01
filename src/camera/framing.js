@@ -57,6 +57,17 @@ export function portraitCloseAmount({ broadcast, state, hit }) {
   return state === 'bowling' || state === 'pass' || state === 'result' ? 1 : 0;
 }
 
+// A wide screen with a mouse draws the Broadcast view tighter so the players read larger, until the ball is hit (the wide shot is left alone).
+// Draw time only, like PHONE_ZOOM. Less in the run-up, or the bowler's approach would leave the picture.
+export const WIDE_ZOOM_RUNUP = 0.9;
+export const WIDE_ZOOM_BALL = 0.84;
+export const WIDE_LIFT = 0.13; // how far the tighter view dips, as a share of its height, so the picture sits above the score bar
+export function wideScreenZoom({ broadcast, phone, aspect, wide, state }) {
+  if (!broadcast || phone || wide || !(aspect >= 1.4)) return 1;
+  if (state === 'runup' || state === 'ready') return WIDE_ZOOM_RUNUP;
+  return state === 'bowling' || state === 'pass' || state === 'result' ? WIDE_ZOOM_BALL : 1;
+}
+
 export function phoneDrawFov(fov, aspect, zoom = PHONE_ZOOM, close = 0, closeFov = PORTRAIT_CLOSE_FOV) {
   if (!(aspect < 1)) return fov * zoom;
   const wide = Math.min(PORTRAIT_FOV_MAX, fov * PORTRAIT_WIDEN);
