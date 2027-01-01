@@ -24,6 +24,9 @@ const STANCE = { gx: -0.02, gy: 0.82, gz: 0.42, phi: 0.2, psi: 0, yaw: 0, lean: 
 const BACKLIFT = { gx: -0.3, gy: 1.2, gz: 0.3, phi: -2.3, psi: 0, yaw: -0.3, lean: 0, stride: 0, hipsY: 0.85, pitch: 0, hx: 0 };
 const FOLLOW = { gx: 0.02, gy: 1.5, gz: 0.12, phi: 2.75, psi: 0, yaw: 0.9, lean: 0.15, stride: 1, hipsY: 0.92, pitch: 0.05, hx: 0.2 };
 const P = (b, o) => ({ ...b, ...o });
+export const SETTLE_TIME = 0.4; // s after the follow-through in which an attacking stroke settles, before the batter recovers
+/** Where a follow-through comes to rest: the hands and bat drop a little over the shoulder and the weight rolls onto the front foot. */
+export const settlePose = (follow) => ({ ...follow, gy: follow.gy - 0.16, phi: Math.min(3.8, follow.phi + 0.85), hipsY: follow.hipsY - 0.035, hx: follow.hx + 0.06, pitch: follow.pitch + 0.04, yaw: follow.yaw * 1.06 });
 export const OUT_HOLD = 1.5; // seconds a dismissed batter stands still before walking off
 export const WALK_SPEED = 1.3; // m/s
 
@@ -454,13 +457,15 @@ export function createBatter(scene, { shirt = 0x2255cc, helmet = 0x16356f } = {}
         else if (TR.habit === 'glove') { habitGlove = pulse; }
       } else {
         swingT += dt;
-        const Ti = SP.Ti, Tf = SP.Tf, Th = 0.1, Tr = 0.7;
+        const attack = SP.follow.phi > 1.5; // a defensive shot is held still, as it is on a real ground
+        const Ti = SP.Ti, Tf = SP.Tf, Th = attack ? SETTLE_TIME : 0.1, Tr = 0.7;
+        const rest = attack ? settlePose(SP.follow) : SP.follow;
         const t = swingT;
         const impact = impactPose();
         if (t < Ti) target = lerpPose(lerpPose(swStart || SP.back, SP.back, smooth(t / (Ti * 0.5))), impact, easeIn(t / Ti));
         else if (t < Ti + Tf) target = lerpPose(impact, SP.follow, easeOut((t - Ti) / Tf));
-        else if (t < Ti + Tf + Th) target = { ...SP.follow };
-        else target = lerpPose(SP.follow, STANCE, smooth((t - Ti - Tf - Th) / Tr));
+        else if (t < Ti + Tf + Th) target = lerpPose(SP.follow, rest, smooth((t - Ti - Tf) / Th));
+        else target = lerpPose(rest, STANCE, smooth((t - Ti - Tf - Th) / Tr));
         if (flawP && t > Ti) { // v8.2: a badly timed shot: the body and bat give it away
           fwW = smooth((t - Ti) / 0.1) * (t < Ti + Tf + Th ? 1 : 1 - smooth((t - Ti - Tf - Th) / Tr));
           if (flawP.cut) target = lerpPose(target, impact, flawP.cut * fwW);
