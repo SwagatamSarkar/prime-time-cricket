@@ -1,3 +1,4 @@
+import { lessonBowler, lessonFact } from '../flow/lessons.js';
 // Split out of main.js (v8.32): choosing a bowler, aiming and releasing the ball.
 import { endOverBreak, showInningsSplash } from '../flow/matchflow.js';
 import { fadeProgress, resetStumps, updateFade } from '../view/environment.js';
@@ -121,6 +122,7 @@ function chooseBowler(idx) {
   S.pendingOver = null;
   S.curBowlerIdx = idx;
   S.curBowler = S.bowlingRoster.attack[idx];
+  lessonBowler(S.curBowler.type === 'spin' ? 'spin' : 'pace');
   S.bowlerOvers[idx] = (S.bowlerOvers[idx] || 0) + 1;
   S.lastBowlerIdx = idx;
   continueDelivery(o || { prevBowler: null, prevBowlerIdx: 0 });
@@ -264,6 +266,7 @@ export function launchDelivery(posOverride) {
   const bowlTip = S.practiceOn && coach.enabled ? tipOf(coach.bowl({ grade: rel.grade, length: S.aimSel.length, line: S.aimSel.line, weak: S.batHint })) : '';
   showTiming(rel.label, rel.grade === 'perfect' || rel.grade === 'good' ? 'good' : rel.grade === 'poor' ? 'bad' : '', bowlTip);
   sound.ui(true);
+  lessonFact({ grade: rel.grade, line: S.aimSel.line, length: S.aimSel.length, pace: S.aimSel.pace, variation: S.bowlerKind === 'spin' ? S.aimSel.spin !== SPIN_KINDS[0] : S.aimSel.ball !== 'stock' });
   prepareDelivery({ ...S.aimSel }, rel);
 }
 // A yorker or bouncer is named for the length the user chose; other balls keep their variation's name.

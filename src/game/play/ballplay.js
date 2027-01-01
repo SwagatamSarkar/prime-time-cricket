@@ -1,3 +1,4 @@
+import { lessonBall, lessonFact } from '../flow/lessons.js';
 // Split out of main.js (v8.32): ball physics, finishing a delivery and reactions.
 import { countBall } from '../../match/boundaryrate.js';
 import { HUD_LENGTH, PAD_Z, RED, allFielders, ball, batAssist, batSgn, bowlerAnim, byeRunning, chartsOff, coach, commentaryOn, dbg, drsOn, fx, fxOn, fxr, gfxOn, hatTrick, histOf, holdBall, innings, joinWhy, keeper, lastReact, latOf, markerOn, mood, nearStumps, order, renderScore, runners, say, shotMem, showBanner, showCard, showLower, showPitchMap, showTiming, simAfter, smooth01, sound, stand, standOff, stats, tipOf, trackPts, umpire } from '../context.js';
@@ -82,6 +83,7 @@ export function finishDelivery(o0) {
   const o = S.practiceOn && oShown.wicket ? { ...oShown, wicket: false, runs: 0, how: null, runOutWho: null, saved: false } : oShown;
   if (oShown.wicket) { const w = oShown.where || { x: ball.x, z: ball.z }; fxTrigger(wicketProfile(oShown.how), w.x, 0.8, w.z); }
   fxr.stopTrail();
+  lessonBall(oShown);
   if (S.runLog) { S.runLog.ball(ballRecord(o)); if (!S.replaying) saveRunLog(null); }
   S.resultPending = o;
   S.replayHow = o.how || null; // v9.7: what the replay's ball-tracking line is drawn for (view only)
@@ -423,6 +425,7 @@ export function runResult(runs) {
 function showMiss(cx, cy, lead = 'Missed') {
   const hand = batSgn(), relX = (cx - S.strikerRig.root.position.x) * hand, spin = S.bowlerKind === 'spin';
   const mc = missCall({ zAtStart: S.swing.zStart, vz: S.swing.vzStart, contactZ: CONTACT_Z - S.swing.advanceDist });
+  lessonFact({ missSide: mc.side });
   const mw = explainShot({ band: S.swing.band, foot: S.swing.foot, fit: S.swing.fit, skill: S.swing.skill, timingKind: mc.side < 0 ? 'early' : 'late' });
   const tip = S.practiceOn && coach.enabled ? tipOf(coach.bat({ missSide: mc.side, pitchLen: S.pitchLen, aim: S.swing.aim * hand, ballX: relX, fit: S.swing.fit, spin, defend: S.swing.defend, loft: S.swing.loft })) : '';
   showTiming(`${lead} · ${mc.label}`, 'bad', joinWhy(mw && mw.tone === 'bad' ? mw.text : '', tip), suitedText(suitedShots({ pitchLen: S.pitchLen, ballY: cy, ballX: relX, spin }), hand));

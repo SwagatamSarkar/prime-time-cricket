@@ -1,3 +1,4 @@
+import { startFromMenu } from './flow/lessons.js';
 // Split out of main.js (v8.32): everything else that runs at load: renderer, lights, players, ball, page wiring and starting values.
 import { dual } from '../core/hints.js';
 import { S } from './state.js';
@@ -68,7 +69,6 @@ import { createTournament, endTournament, simMyMatch, simRest, startTournamentMa
 import { makeSaveCode } from '../modes/savecode.js';
 import { setCamera } from './view/camera.js';
 import { canSim } from '../match/sim.js';
-import { TUTORIAL_KEY, parseSeen } from '../modes/tutorial.js';
 
 // ---------------------------------------------------------------- config
 export const WICKETS = 10;
@@ -322,7 +322,7 @@ S.aimTarget = null, S.aimProf = null;      // where your delivery is aimed; your
 S.pitchReportNow = null;                 // how far the last ball pitched from the target
 export const spreadCur = { x: -1, z: -1 };
 // ---------------------------------------------------------------- HUD
-export const { showBanner, hideBanner, tickBanner, showTiming, showLower, clearStrips, holdLower, dropLowerQueue, say } = createHudControl({ isSimming: () => !!S.simming, isTutOpen: () => S.tutOpen, resultTime: () => resultTimeNow() }); // v8.24: src/game/hud/hud.js
+export const { showBanner, hideBanner, tickBanner, showTiming, showLower, clearStrips, holdLower, dropLowerQueue, say } = createHudControl({ isSimming: () => !!S.simming, isHeld: () => S.lessonHold, resultTime: () => resultTimeNow() }); // v8.24: src/game/hud/hud.js
 export const { renderScore, renderCards, chaseLine, renderDrsInfo, resetScoreBump } = createHudScore({ // v8.25: src/game/hud/hudscore.js (reads these at call time; never assigns them)
   get innings() { return innings; }, get stand() { return stand; }, get order() { return order; }, get stats() { return stats; }, get stadium() { return S.stadium; },
   get match() { return S.match; }, get challenge() { return S.challenge; }, get userBatting() { return S.userBatting; }, get tracker() { return S.tracker; },
@@ -414,7 +414,7 @@ S.fadeTimer = null;
 export const keyRel = {};
 export const keys = { w: false, a: false, d: false, s: false, shift: false };
 S.helpOpen = false;
-S.tutOpen = false, S.tutRole = 'bat', S.tutStep = 0; // v8.6: the first-run how-to-play cards (src/modes/tutorial.js)
+S.lessonHold = false, S.lesson = null, S.lessonNext = null, S.lessonSaved = null; // the nets lessons (src/game/flow/lessons.js)
 S.paused = false;                          // v6.4: P pauses during play (also when the tab is hidden)
 export const urlParams = new URLSearchParams(location.search);
 // v8.6: the players are code-made (the Xbot model and its loader were removed, so a build has no third-party asset)
@@ -614,6 +614,7 @@ export const menu = initMenu({
   getSaveCode: () => makeSaveCode(saveData()),
   onImport: importSave,
   onPractice: (c, m) => startPractice(c, m),
+  onLearn: () => startFromMenu(),
   getCrowdDetail: () => S.crowdDetail,
   onCrowdDetail: setCrowdDetail,
   getCamera: () => S.camMode,
@@ -627,8 +628,6 @@ export const menu = initMenu({
 // ---- v8.20: sim the over or the innings (src/match/sim.js). Started only by a logged input, so bug-report replays follow it.
 export const simReady = () => canSim({ inMatch: !!S.match && !S.practiceOn && !S.challenge && !S.queued, state: S.state, swung: humanBats() && S.swing.used, inningsOver: !!S.match && !!innings && S.match.inningsOver(liveState()) });
 // ---- v8.6: first-run how-to-play cards
-S.tutCache = null; // read once: the tick asks every frame
-export const tutSeen = () => { if (!S.tutCache) { try { S.tutCache = parseSeen(window.localStorage.getItem(TUTORIAL_KEY)); } catch { S.tutCache = { bat: true, bowl: true }; } } return S.tutCache; };
 // v8.12: the ball marker can be switched from the H panel, during play. Looks only: nothing in the sim reads it.
 export const helpMarkerNow = () => normalizeMarker(S.cfg && S.state !== 'menu' ? S.cfg.marker : menu.config.marker);
 S.replayDone = null;

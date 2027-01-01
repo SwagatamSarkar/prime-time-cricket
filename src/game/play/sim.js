@@ -52,7 +52,7 @@ export function autoPlay() {
   }
 }
 export function requestSim(mode) {
-  if (S.simming || S.paused || S.helpOpen || S.tutOpen || !simReady()) return;
+  if (S.simming || S.paused || S.helpOpen || S.lessonHold || !simReady()) return;
   const coming = S.state === 'runup' && S.userBatting; // your ball has not left the hand: the AI takes it over
   if (coming) S.windowMul /= difficultyOf(S.cfg.difficulty).userWindow * windowFor(S.simCam);
   S.simming = newSim(mode, innings.legalBalls, innings.ballsPerOver);

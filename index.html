@@ -25,7 +25,7 @@
     /* touch-action is the intersection down the tree, so #hud cannot be "none" and still let the menu, result card and nets panel scroll. The HUD
        is pointer-events: none except its panels, so touches on the pitch reach the canvas (touch-action: none); the panels pan vertically. */
     #hud { position: fixed; inset: 0; pointer-events: none; touch-action: manipulation; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
-    #menu, #result, #rcard, #nets, #tossCard, #pause, #help .hbox, #tut { touch-action: pan-y; overscroll-behavior: contain; }
+    #menu, #result, #rcard, #nets, #tossCard, #pause, #help .hbox, #lesson { touch-action: pan-y; overscroll-behavior: contain; }
     /* v8.34: the Nets card on the home screen opens this choice of batting or bowling nets */
     #netspick { position: fixed; inset: 0; z-index: 120; display: none; align-items: center; justify-content: center; padding: var(--sat) var(--sar) var(--sab) var(--sal); box-sizing: border-box; background: rgba(4,8,16,0.72); backdrop-filter: blur(6px); touch-action: manipulation; }
     #netspick.open { display: flex; }
@@ -94,20 +94,22 @@
 
     #hintkey { cursor: pointer; pointer-events: auto; opacity: 0.55; bottom: calc(14px + var(--sab)); z-index: 5; }
     body.in-menu #hintkey, body.cinematic #hintkey, body.aiming #hintkey { display: none; }
-    #tut { position: fixed; inset: 0; z-index: 62; display: none; align-items: center; justify-content: center; background: rgba(5,10,20,0.6); backdrop-filter: blur(3px); }
-    #tut.open { display: flex; pointer-events: auto; }
-    #tut .tbox { width: min(560px, 92vw); padding: 22px 26px 18px; border-radius: 16px; background: rgba(16,24,40,0.97); border: 1px solid var(--line); border-top: 5px solid var(--accent); color: #fff; box-shadow: 0 12px 50px rgba(0,0,0,0.5); }
-    #tut .tk { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.6; font-weight: 700; }
-    #tut h2 { margin: 4px 0 10px; font-size: 24px; }
-    #tut p { margin: 0; font-size: 16px; line-height: 1.5; opacity: 0.92; }
-    #tut .tdots { display: flex; gap: 6px; margin: 16px 0 12px; }
-    #tut .tdots i { width: 22px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.2); }
-    #tut .tdots i.on { background: var(--accent); }
-    #tut .tbtns { display: flex; align-items: center; gap: 10px; }
-    #tut .tbtn { padding: 8px 16px; border-radius: 10px; background: var(--glass); border: 1px solid var(--line); cursor: pointer; font: 700 14px system-ui, sans-serif; user-select: none; }
-    #tut .tbtn.primary { background: var(--accent); color: #052; margin-left: auto; }
-    #tut .tbtn:hover { border-color: var(--accent); }
-    #tut .tbtn[hidden] { display: none; }
+    /* the nets lessons (src/game/flow/lessons.js) */
+    #lesson { display: none; position: absolute; z-index: 30; top: calc(64px + var(--sat)); right: calc(16px + var(--sar)); width: 270px; max-height: calc(100vh - 80px - var(--sat) - var(--sab)); overflow-y: auto; box-sizing: border-box; padding: 10px 14px 12px; border-radius: 12px; background: rgba(16,24,40,0.94); border: 1px solid var(--line); border-left: 5px solid var(--accent); color: #fff; font: 14px/1.4 system-ui, sans-serif; pointer-events: auto; }
+    #lesson.show { display: block; }
+    #lesson small { display: block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); font-weight: 800; }
+    #lesson h3 { margin: 3px 0; font-size: 19px; } #lesson h3 em { font-style: normal; font-size: 14px; color: var(--accent); margin-left: 6px; }
+    #lesson p { margin: 4px 0; } #lesson .lq { font-weight: 700; } #lesson .ln { opacity: .75; min-height: 1.4em; } #lesson .ltip { color: #ffe27a; }
+    #lesson button { min-height: 34px; padding: 6px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--glass); color: #fff; font: 700 13px system-ui, sans-serif; cursor: pointer; }
+    #lesson button.go { background: var(--accent); color: #052; }
+    #lesson .lbtns { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+    #lesson.list { width: min(430px, calc(100vw - 20px)); }
+    #lesson .llist { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; } #lesson .llist button { text-align: left; } #lesson .llist .ok::after { content: ' ✓'; color: var(--accent); }
+    .teach { outline: 3px solid #ffe27a !important; outline-offset: 2px; }
+    body.lesson #nets, body.lesson #nethint, body.in-menu #lesson { display: none !important; }
+    body.touch-only #lesson { top: calc(50px + var(--sat)); right: calc(8px + var(--sar)); width: 230px; font-size: 12.5px; padding: 6px 10px 8px; }
+    body.touch-only #lesson h3 { font-size: 15px; } body.touch-only #lesson button { min-height: 44px; }
+    body.touch-only #lesson.list { width: min(430px, calc(100vw - 16px)); }
     #help { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(5,10,20,0.72); backdrop-filter: blur(4px); }
     #help.open { display: flex; pointer-events: auto; }
     #help .hbox { position: relative; width: min(940px, 94vw); max-height: 92vh; overflow: auto; padding: 22px 26px; border-radius: 16px; background: rgba(16,24,40,0.96); border: 1px solid var(--line); color: #fff; }
@@ -1178,22 +1180,10 @@
           </details>
         </section>
         <div class="hrep" id="helpReport"><button type="button" id="helpReportBtn">Copy bug report</button><span id="helpReportNote" role="status">Something wrong? Press this while it is on screen.</span><textarea id="helpReportText" rows="5" readonly hidden aria-label="Bug report"></textarea></div>
-        <div class="hfoot"><span id="helpTut" role="button" tabindex="-1" style="cursor:pointer;text-decoration:underline;margin-right:14px">Show the how-to-play cards again</span>Press <kbd>H</kbd> or <kbd>Esc</kbd> to close</div>
+        <div class="hfoot">Press <kbd>H</kbd> or <kbd>Esc</kbd> to close</div>
       </div>
     </div>
-    <div id="tut" role="dialog" aria-modal="true" aria-label="How to play">
-      <div class="tbox">
-        <div class="tk" id="tutK"></div>
-        <h2 id="tutT"></h2>
-        <p id="tutB"></p>
-        <div class="tdots" id="tutDots"></div>
-        <div class="tbtns">
-          <span class="tbtn" id="tutSkip" role="button" tabindex="-1">Skip <kbd>Esc</kbd></span>
-          <span class="tbtn" id="tutBack" role="button" tabindex="-1">&larr; Back</span>
-          <span class="tbtn primary" id="tutNext" role="button" tabindex="-1">Next <kbd>Space</kbd></span>
-        </div>
-      </div>
-    </div>
+    <div id="lesson" aria-live="polite"></div>
     <div id="pause" role="dialog" aria-modal="true" aria-label="Paused">
       <div class="pbox">
         <h2>PAUSED</h2>

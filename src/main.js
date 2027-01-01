@@ -1,14 +1,14 @@
+import { initLessons, lessonKey } from './game/flow/lessons.js';
 import './game/view/ground.js';
 import './game/context.js'; import { playIntro } from './intro.js';
 import { scene } from './game/view/ground.js';
-import { CAM_HOME, aiCaptain, badChanges, ball, ballMesh, batters, bowlerAnim, camera, chaseLine, coach, dbg, errorLog, fade, fielders, fx, fxOn, fxr, glGuard, hidePitchMap, holdPoint, innings, keeper, keyRel, keys, lat, logStorage, markerOn, menu, mood, netsEl, order, perfEl, perfStats, sessionStats, post, recorder, runners, setupHist, shadowCam, showTiming, simNow, simStep, sound, spreadRing, stats, tutSeen, umpire, urlParams } from './game/context.js';
+import { CAM_HOME, aiCaptain, badChanges, ball, ballMesh, batters, bowlerAnim, camera, chaseLine, coach, dbg, errorLog, fade, fielders, fx, fxOn, fxr, glGuard, hidePitchMap, holdPoint, innings, keeper, keyRel, keys, lat, logStorage, markerOn, menu, mood, netsEl, order, perfEl, perfStats, sessionStats, post, recorder, runners, setupHist, shadowCam, showTiming, simNow, simStep, sound, spreadRing, stats, umpire, urlParams } from './game/context.js';
 import { $, hud } from './game/hud/hud.js';
 import { BUILD_ID, VERSION_LABEL } from './core/version.js';
 import { applySetting, resetFielders, startMatch } from './game/flow/matchsetup.js';
 import { S } from './game/state.js';
 import { deliverReplay, rematch, selectorOf, showScorecard, startSecondInnings } from './game/flow/results.js';
-import { TUTORIAL, TUTORIAL_KEY, stepAfter, tutorialDue } from './modes/tutorial.js';
-import { closeTutorial, copyReport, helpTab, openTutorial, reportText, setHelp, setPaused, setPerf, syncHelpMarker, toggleHelp, togglePauseKey, tutGo, tutKey } from './game/flow/panels.js';
+import { copyReport, helpTab, reportText, setHelp, setPaused, setPerf, syncHelpMarker, toggleHelp, togglePauseKey } from './game/flow/panels.js';
 import { endBallReplay, replayFail, startBallReplay, startReplay, stepBallReplay } from './game/view/replaycontrol.js';
 import { CAMERA_SETTLE_DIST, CAMERA_SETTLE_MAX } from './match/pacing.js';
 import { stepActors, stepBowler, stepFlow, stepHolds, stepLooseBall, stepPlay, stepSwingClock } from './game/view/frame.js';
@@ -46,11 +46,7 @@ function tick(now, forcedDt = 0, doRender = true) {
   if (glGuard.blocked) { S.last = now; return; }
   // v7.0: replayed inputs arrive before anything else, so a replay can un-pause itself
   if (S.replayer) deliverReplay();
-  if (!S.tutOpen) { // v8.6: the first-run cards open at the start of your first batting or bowling ball (never in the nets, a replay or a headless run)
-    const role = tutorialDue({ practice: S.practiceOn, replaying: !!(S.replaying || S.replayer), headless: !!(dbg.autoplay || dbg.noRender || dbg.skipIntro || S.simming), off: urlParams.has('notutorial'), userBatting: S.userBatting, state: S.state, seen: tutSeen() });
-    if (role) openTutorial(role);
-  }
-  if (dbg.paused || S.helpOpen || S.paused || S.tutOpen) { S.last = now; return; }
+  if (dbg.paused || S.helpOpen || S.paused || S.lessonHold) { S.last = now; return; }
   if (S.ballReplay) { const rdt = forcedDt || Math.min(0.05, (now - S.last) / 1000); S.last = now; try { stepBallReplay(rdt, doRender); } catch (err) { replayFail(err); } return; }
   const rawDt = forcedDt || dbg.fixedDt || Math.min(0.05, (now - S.last) / 1000);
   if (!dbg.fixedDt && !forcedDt) S.frameMs += (Math.min(100, now - S.last) - S.frameMs) * 0.05;
@@ -123,7 +119,7 @@ function frame(now) {
   }
 }
 function stallWatch(now) {
-  if (S.state !== 'bowling' || glGuard.blocked || S.paused || dbg.paused || S.helpOpen || S.tutOpen || S.ballReplay || document.hidden) { S.stallAt = now; S.stallZ = NaN; return; }
+  if (S.state !== 'bowling' || glGuard.blocked || S.paused || dbg.paused || S.helpOpen || S.lessonHold || S.ballReplay || document.hidden) { S.stallAt = now; S.stallZ = NaN; return; }
   if (ball.z !== S.stallZ) { S.stallZ = ball.z; S.stallAt = now; return; }
   if (now - S.stallAt > 2500) {
     const t = document.getElementById('errtoast');
@@ -131,15 +127,6 @@ function stallWatch(now) {
     S.stallAt = now + 1e9;
   }
 }
-$('tut').addEventListener('pointerdown', (e) => e.stopPropagation());
-$('tutNext').addEventListener('click', () => { sound.ui(); tutGo(stepAfter(' ', S.tutStep, TUTORIAL[S.tutRole].length)); });
-$('tutBack').addEventListener('click', () => { sound.ui(); tutGo(stepAfter('arrowleft', S.tutStep, TUTORIAL[S.tutRole].length)); });
-$('tutSkip').addEventListener('click', () => { sound.ui(); closeTutorial(); });
-$('helpTut').addEventListener('click', () => { // from the controls panel: show the cards for what you are doing now, or batting if you are in a menu
-  sound.ui(); setHelp(false);
-  if (S.state === 'menu') { S.tutCache = { bat: false, bowl: false }; try { window.localStorage.removeItem(TUTORIAL_KEY); } catch {} return; } // next real match shows them again
-  openTutorial(S.userBatting ? 'bat' : 'bowl');
-});
 document.querySelectorAll('#help .htabs button').forEach((b) => { b.onclick = () => helpTab(b.dataset.tab); });
 document.querySelectorAll('#helpMarker button').forEach((b) => {
   b.addEventListener('click', () => {
@@ -162,14 +149,15 @@ document.addEventListener('visibilitychange', () => {
 });
 $('help').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (e.target === $('help')) { logInput('ck', '#helpX'); setHelp(false); } }); // logged as the close button
 $('helpX').addEventListener('click', () => setHelp(false));
+initLessons();
 createKeys({ // v8.25: src/game/input/keys.js (reads these at the moment of use; assigns only liveCharts, stance and radarOn)
   lat, sound, menu,
-  get tutOpen() { return S.tutOpen; }, get ballReplay() { return S.ballReplay; }, get replaying() { return S.replaying; }, get paused() { return S.paused; }, get helpOpen() { return S.helpOpen; },
+  get lessonHold() { return S.lessonHold; }, get ballReplay() { return S.ballReplay; }, get replaying() { return S.replaying; }, get paused() { return S.paused; }, get helpOpen() { return S.helpOpen; },
   get state() { return S.state; }, get flying() { return S.state === 'intro' && S.introT < FLY_SECONDS; }, get userBatting() { return S.userBatting; }, get perfOn() { return S.perfOn; }, get simming() { return S.simming; }, get toss() { return S.toss; },
   get chartBalls() { return S.chartBalls; }, get bowlerKind() { return S.bowlerKind; }, get aimSel() { return S.aimSel; }, get simCam() { return S.simCam; }, get challenge() { return S.challenge; }, get camMode() { return S.camMode; },
   get liveCharts() { return S.liveCharts; }, set liveCharts(v) { S.liveCharts = v; }, get stance() { return S.stance; }, set stance(v) { S.stance = v; }, get radarOn() { return S.radarOn; }, set radarOn(v) { S.radarOn = v; },
   keys, keyRel,
-  tutKey: (k) => tutKey(k), endBallReplay: () => endBallReplay(), startBallReplay: () => startBallReplay(), setPerf: (on) => setPerf(on), setHelp: (on) => setHelp(on), toggleHelp: () => toggleHelp(),
+  lessonKey: (k) => lessonKey(k), endBallReplay: () => endBallReplay(), startBallReplay: () => startBallReplay(), setPerf: (on) => setPerf(on), setHelp: (on) => setHelp(on), toggleHelp: () => toggleHelp(),
   toggleMute: () => toggleMute(), setPaused: (on) => setPaused(on), togglePauseKey: () => togglePauseKey(), drsKey: (k) => drsKey(k), press: () => press(), goMenu: () => goMenu(), haltSim: () => haltSim(),
   requestSim: (m) => requestSim(m), tossAct: (x) => tossAct(x), pickSet: (i, c) => pickSet(i, c), pickStep: (d) => pickStep(d), updateStance: () => updateStance(), aimStep: (k, d) => aimStep(k, d),
   playNextChallenge: () => playNextChallenge(), cycleTime: () => cycleTime(), setCamera: (m, o) => setCamera(m, o), showTiming: (...a) => showTiming(...a), renderLive: (...a) => renderLive(...a),

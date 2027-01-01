@@ -21,7 +21,7 @@ export function cycleTime() {
   updateButtons();
 }
 export function press() {
-  if (S.helpOpen || S.paused || S.tutOpen) return;
+  if (S.helpOpen || S.paused || S.lessonHold) return;
   if (S.state === 'menu') return;
   if (S.simming) { haltSim(); return; }
   if (S.state === 'review') { drsPress(); return; }

@@ -1,7 +1,6 @@
-// Split out of main.js (v8.32): tutorial cards, help panel, bug report and pause.
-import { badChanges, chartNames, innings, errorLog, helpMarkerNow, holdLower, keys, perfEl, perfStats, sessionStats, tutSeen } from '../context.js';
+// Split out of main.js (v8.32): help panel, bug report and pause.
+import { badChanges, chartNames, innings, errorLog, helpMarkerNow, holdLower, keys, perfEl, perfStats, sessionStats } from '../context.js';
 import { S } from '../state.js';
-import { TUTORIAL, TUTORIAL_KEY, normalizeRole, stepAfter } from '../../modes/tutorial.js';
 import { $ } from '../hud/hud.js';
 import { formatReport } from '../../core/bugreport.js';
 import { BUILD_ID, VERSION_LABEL } from '../../core/version.js';
@@ -9,23 +8,6 @@ import { mountCharts } from '../../hud/chartpanel.js';
 import { overTotals } from '../../hud/overchart.js';
 import { togglePause } from '../../menu/screens.js';
 
-function tutMark(role) { const v = { ...tutSeen(), [role]: true }; S.tutCache = v; try { window.localStorage.setItem(TUTORIAL_KEY, JSON.stringify(v)); } catch {} }
-function tutRender() {
-  const steps = TUTORIAL[S.tutRole], st = steps[S.tutStep];
-  $('tutK').textContent = `How to play · ${S.tutRole === 'bat' ? 'batting' : 'bowling'} · ${S.tutStep + 1} of ${steps.length}`;
-  $('tutT').textContent = st.title; $('tutB').innerHTML = st.body;
-  $('tutDots').innerHTML = steps.map((_, i) => `<i class="${i <= S.tutStep ? 'on' : ''}"></i>`).join('');
-  $('tutBack').hidden = S.tutStep === 0;
-  $('tutNext').innerHTML = S.tutStep === steps.length - 1 ? 'Got it <kbd>Space</kbd>' : 'Next <kbd>Space</kbd>';
-}
-export function openTutorial(role) {
-  S.tutRole = normalizeRole(role); S.tutStep = 0; S.tutOpen = true; tutMark(S.tutRole);
-  for (const k of Object.keys(keys)) keys[k] = false;
-  holdLower(); $('tut').classList.add('open'); tutRender();
-}
-export function closeTutorial() { S.tutOpen = false; $('tut').classList.remove('open'); S.last = performance.now(); }
-export function tutGo(i) { if (i < 0) closeTutorial(); else { S.tutStep = i; tutRender(); } }
-export function tutKey(key) { tutGo(stepAfter(key, S.tutStep, TUTORIAL[S.tutRole].length)); }
 export function helpTab(t) {
   document.querySelectorAll('#help .htabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
   document.querySelectorAll('#help .pane').forEach((p) => p.classList.toggle('on', p.dataset.pane === t));

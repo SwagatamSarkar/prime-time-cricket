@@ -56,7 +56,7 @@ import { COMMENTARY_SETTINGS, COMMENTARY_LABEL, normalizeCommentary } from '../a
 import { canFade, normalizeFade } from '../weather/daynight.js';
 import { groundReport, squadReport, OPTION_HELP, weatherHelp, tipAt, TIPS } from './menuinfo.js';
 
-export function initMenu({ onStart, onPractice, onPreview, onVenue, onWeather, onHelp, onChallenge, getProgress, getSeries, onSeriesNew, onSeriesPlay, onSeriesEnd, getTournament, onTournamentNew, onTournamentPlay, onTournamentSim, onTournamentSimRest, onTournamentEnd, getSaveData, getSaveCode, onImport, sound, getRecord, getQuality, onQuality, getCrowdDetail, onCrowdDetail, getCamera, onCamera }) {
+export function initMenu({ onStart, onPractice, onLearn, onPreview, onVenue, onWeather, onHelp, onChallenge, getProgress, getSeries, onSeriesNew, onSeriesPlay, onSeriesEnd, getTournament, onTournamentNew, onTournamentPlay, onTournamentSim, onTournamentSimRest, onTournamentEnd, getSaveData, getSaveCode, onImport, sound, getRecord, getQuality, onQuality, getCrowdDetail, onCrowdDetail, getCamera, onCamera }) {
   const root = document.getElementById('menu');
   const saved = store.get() || {};
   // v8.6: International or franchise sides (v8.12: three franchise leagues); both teams come from the chosen league (saved settings from before it are international)
@@ -129,7 +129,7 @@ export function initMenu({ onStart, onPractice, onPreview, onVenue, onWeather, o
           <div class="mode quick" id="m-quick">
             <div class="q-teams"><img id="m-q-a" alt="" /><span>v</span><img id="m-q-b" alt="" /></div>
             <div class="q-info"><span class="mt">Quick match</span><span class="q-sum" id="m-q-sum"></span></div>
-            <div class="q-btns"><div id="m-qleague" class="seg" role="group" aria-label="Team type"></div><select id="m-qvenue" class="sel venue-sel" aria-label="Ground"></select><button id="m-play" class="play">Play match <kbd>Space</kbd></button><button id="m-setup" class="seg-btn">Change setup</button></div>
+            <div class="q-btns"><div id="m-qleague" class="seg" role="group" aria-label="Team type"></div><select id="m-qvenue" class="sel venue-sel" aria-label="Ground"></select><button id="m-play" class="play">Play match <kbd>Space</kbd></button><button id="m-setup" class="seg-btn">Change setup</button><button id="m-learn" class="seg-btn">Learn to play</button></div>
           </div>${modeBtn('daily', 'm-daily')}${modeBtn('nets', 'm-nets')}${modeBtn('series', 'm-series')}${modeBtn('tournament', 'm-tournament')}${modeBtn('challenges', 'm-challenges')}${modeBtn('controls', 'm-help')}${modeBtn('settings', 'm-settings')}
         </div>
         <div id="m-record" class="rec"></div>
@@ -608,6 +608,7 @@ export function initMenu({ onStart, onPractice, onPreview, onVenue, onWeather, o
     else if (e.key === '1' || e.key === '2') { e.preventDefault(); e.stopPropagation(); closeNetsPick(); startNets(e.key === '1' ? 'bat' : 'bowl'); }
     else if (e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') e.stopPropagation(); // menu keys must not act behind the card
   }
+  $('#m-learn').addEventListener('click', () => { sound?.init(); sound?.ui(true); persist(); onLearn?.(); });
   $('#m-nets').addEventListener('click', () => { sound?.init(); sound?.ui(); openNetsPick(); });
   const start = () => {
     sound?.init(); sound?.ui(true); persist();
