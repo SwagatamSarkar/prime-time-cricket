@@ -100,7 +100,7 @@ export function renderLesson() {
   } else {
     const q = L.question, of = goalOf(step) > 1 ? ` <em>${L.count} of ${goalOf(step)}</em>` : '';
     const ask = q ? `<p class="lq">${esc(q.q)}</p><div class="lbtns">${btn('yes', touch ? 'Review' : 'Review (Y)')}${btn('no', touch ? 'No review' : 'No review (N)')}</div>` : '';
-    const line = L.tip ? `<p class="ltip">Tip: ${esc(L.tip)}</p>` : `<p class="ln">${esc(L.passed ? `${L.say}. Step passed.` : L.say)}</p>`;
+    const line = `<p class="ln">${esc(L.passed ? `${L.say}. Step passed.` : L.say)}</p>${L.tip ? `<p class="ltip">Tip: ${esc(L.tip)}</p>` : ''}`;
     h = `<small>Step ${n} of ${list.length}</small><h3>${esc(step.title)}${of}</h3><p>${esc(touch ? step.touch : step.keys)}</p>${ask}${line}<div class="lbtns">${L.passed ? btn('next', 'Next step', ' class="go"') : btn('next', 'Skip step')}${btn('list', 'Lessons')}${btn('quit', 'Leave')}</div>`;
   }
   card.classList.add('show'); card.classList.toggle('list', listOpen); card.classList.toggle('ask', !listOpen && !!L.question);

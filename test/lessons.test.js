@@ -25,7 +25,7 @@ test('every step with a ball can be passed by doing it, and only by doing it', (
 test('a miss says why, two bring a tip, and a success clears it', () => {
   const L = new Lesson('timing');
   L.ball({ swung: true, hit: false, missSide: -1 }); assert.match(L.say, /early/); assert.equal(L.tip, '');
-  L.ball({ swung: true, hit: true, t: 0.7 }); assert.match(L.say, /late/); assert.equal(L.tip, step('timing').tip);
+  L.ball({ swung: true, hit: true, t: 0.8 }); assert.match(L.say, /late/); assert.equal(L.tip, step('timing').tip);
   L.ball(clean); assert.equal(L.tip, '');
   assert.match(judge(step('direction'), { ...clean, aim: 'leg', side: 'off' }).say, /other way/);
   assert.match(judge(step('line'), { line: 'off', grade: 'good', noBall: true }).say, /No ball/);

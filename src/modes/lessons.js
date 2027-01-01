@@ -35,7 +35,7 @@ export function normalizeProgress(raw) {
   try { const v = typeof raw === 'string' ? JSON.parse(raw) : raw; return STEPS.map((s) => s.id).filter((id) => v && Array.isArray(v.passed) && v.passed.includes(id)); } catch { return []; }
 }
 
-const offTime = (t) => (t < -0.35 ? 'early' : t > 0.35 ? 'late' : '');
+const offTime = (t) => (t < -0.5 ? 'early' : t > 0.5 ? 'late' : '');   // the same line the nets hints draw
 
 /**
  * Judge one ball. `f`: batting { swung, missSide, hit, t, mishit, edge, side ('off'|'leg'|null), aim, loft, defend, advance, stance };

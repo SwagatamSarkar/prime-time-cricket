@@ -110,6 +110,14 @@
     body.touch-only #lesson { top: calc(50px + var(--sat)); right: calc(8px + var(--sar)); width: 230px; font-size: 12.5px; padding: 6px 10px 8px; }
     body.touch-only #lesson h3 { font-size: 15px; } body.touch-only #lesson button { min-height: 44px; }
     body.touch-only #lesson.list { width: min(430px, calc(100vw - 16px)); }
+    @media (orientation: portrait) { body.touch-only #lesson { top: calc(66px + var(--sat)); } }
+    body.touch-only #lesson .lbtns { flex-wrap: nowrap; gap: 5px; } body.touch-only #lesson .lbtns button { padding: 4px 8px; white-space: nowrap; }
+    /* a phone on its side: the card takes the left, above the bowling buttons, and the list of bowlers moves over for it */
+    @media (max-height: 500px) {
+      body.touch-only #lesson { left: calc(8px + var(--sal)); right: auto; top: calc(48px + var(--sat)); width: 226px; max-height: calc(100vh - 196px - var(--sat) - var(--sab)); font-size: 12px; }
+      body.touch-only #lesson.list, body.touch-only #lesson.ask { max-height: calc(100vh - 56px - var(--sat) - var(--sab)); width: min(430px, calc(100vw - 16px)); }
+      body.touch-only.lesson:not(.t-aim) #bowlpanel { left: calc(242px + var(--sal)); right: calc(8px + var(--sar)); width: auto; transform: none; }
+    }
     #help { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(5,10,20,0.72); backdrop-filter: blur(4px); }
     #help.open { display: flex; pointer-events: auto; }
     #help .hbox { position: relative; width: min(940px, 94vw); max-height: 92vh; overflow: auto; padding: 22px 26px; border-radius: 16px; background: rgba(16,24,40,0.96); border: 1px solid var(--line); color: #fff; }
