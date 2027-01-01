@@ -1009,7 +1009,7 @@
       body.touch-only :where(#bug) #bowlcard .pcard { flex: 1; border-radius: 0 0 10px 0; }
       body.touch-only :where(#bug) #cards .pcard { border-radius: 0 0 0 10px; }
     }
-    @media (orientation: landscape) and (max-height: 480px) { body.touch-only #radar { top: 150px; width: 84px; height: 84px; } }
+    @media (orientation: landscape) and (max-height: 480px) { body.touch-only #radar, body.touch-only:is(.t-bat, .t-bowl) #radar { top: calc(96px + var(--sat)); width: 92px; height: 92px; } } /* between the bar and the Stance button */
     @media (max-height: 480px), (orientation: portrait) { /* a live ball on a phone: one line of names, and what hangs under the bar moves down past it */
       body.touch-only:is(.t-bat, .t-bowl) #cards .pcard + .pcard { display: none; }
     }
