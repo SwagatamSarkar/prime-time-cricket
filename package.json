@@ -1,6 +1,6 @@
 {
   "name": "prime-time-cricket",
-  "version": "9.11.0",
+  "version": "9.12.0",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -11,7 +11,7 @@
     "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {
-    "@prime-time/engine": "github:SwagatamSarkar/prime-time-engine#v0.26.0",
+    "@prime-time/engine": "github:SwagatamSarkar/prime-time-engine#v0.27.0",
     "three": "^0.187.0",
     "vite": "^8.4.0"
   },

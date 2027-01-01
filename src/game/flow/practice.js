@@ -13,6 +13,7 @@ import { $, hud } from '../hud/hud.js';
 import { wearMesh } from '../view/ground.js';
 import { FORCE_SHOTS, MACHINE_LABELS, MACHINE_OPTIONS } from '../../modes/practice.js';
 import { SHOT_LABEL } from '../../batting/shots.js';
+import { activateLesson, endLesson } from './lessons.js';
 
 export function startChallenge(id, opts = {}) {
   const ch = challengeById(id);
@@ -83,11 +84,13 @@ function showNets() {
   for (const f of allFielders) f.anim.rig.setVisible(false);
   umpire.rig.setVisible(false);
   const hint = document.getElementById('nethint');
+  activateLesson();
   if (hint) hint.innerHTML = S.practiceMode === 'bat'
     ? dual('<b>Batting nets</b> <kbd>Space</kbd> swing · <kbd>A</kbd>/<kbd>D</kbd> aim · <kbd>W</kbd> loft · <kbd>S</kbd> defend · <kbd>Q</kbd>/<kbd>E</kbd> stance · <kbd>H</kbd> controls · <kbd>Esc</kbd> leave', '<b>Batting nets</b> tap to swing · swipe to aim · swipe up to loft · Defend · Stance · Menu to leave')
     : dual('<b>Bowling nets</b> <kbd>1</kbd>-<kbd>5</kbd> bowler · <kbd>Q</kbd>/<kbd>E</kbd> pace · <kbd>A</kbd>/<kbd>D</kbd> line · <kbd>W</kbd>/<kbd>S</kbd> length · <kbd>Space</kbd> release · <kbd>H</kbd> controls · <kbd>Esc</kbd> leave', '<b>Bowling nets</b> tap the strip for line and length · Pace · Release · Menu to leave');
 }
 export function hideNets() {
+  endLesson();
   document.body.classList.remove('practice'); S.netsHtml = ''; S.netsPage = 1; if (netsEl) netsEl.innerHTML = '';
   netsCage.visible = false;
   for (const f of allFielders) f.anim.rig.setVisible(true);

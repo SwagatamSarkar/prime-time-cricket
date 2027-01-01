@@ -1,7 +1,7 @@
 // v8.25: the keyboard handlers (keydown, keyup), moved from main.js with the bodies unchanged. The pure key-to-action map is src/core/input.js.
 // Every shared variable the old code read as a bare name is read from `ctx` at the moment of use (a getter in main.js), never copied: a
 // handler can change `state` (press(), goMenu()) and read it again a few lines later, so a snapshot would change behaviour.
-// `ctx` assigns three of them back through setters (liveCharts, stance, radarOn). `ignoreKu` (the key a tutorial card or a ball replay
+// `ctx` assigns three of them back through setters (liveCharts, stance, radarOn). `ignoreKu` (the key a lesson card or a ball replay
 // already took, so its key-up is skipped) is used only by these two handlers and lives here now.
 // Registered where main.js used to register them, so the order of the window listeners is unchanged.
 import { $ } from '../hud/hud.js';
@@ -24,7 +24,7 @@ export function createKeys(ctx) {
     if (ignoreKu === e.key) { if (e.repeat) { e.preventDefault(); return; } ignoreKu = null; } // a key that was taken stays taken until it is let go (a replay has no key-up for it)
     const a = actionOf(e.key), k = e.key.toLowerCase(); // v8.24: `a` is what the key asks for (src/core/input.js); `k` only goes to the tables that keep their own keys (drsKey)
     // v7.7: while a replay plays the sim is frozen, so its keys are never logged (they would desync an event-log replay)
-    if (ctx.tutOpen) { e.preventDefault(); if (!e.repeat) { ignoreKu = e.key; ctx.tutKey(e.key); } return; } // v8.6: the cards take every key, and none of them is logged
+    if (ctx.lessonHold) { e.preventDefault(); if (!e.repeat) { ignoreKu = e.key; ctx.lessonKey(e.key); } return; } // a lesson list or question takes every key and none of them is logged
     if (ctx.ballReplay) { if (a === 'confirm' || a === 'back' || a === 'review') { e.preventDefault(); ignoreKu = e.key; ctx.endBallReplay(); } return; }
     if (!e.repeat) ctx.logInput('kd', e.key);
     if (ctx.flying && !ctx.paused && !ctx.helpOpen && !e.metaKey && !e.ctrlKey && !/^F\d+$/.test(e.key)) { // v8.31: any key skips the flyover and does nothing else
@@ -91,7 +91,7 @@ export function createKeys(ctx) {
   window.addEventListener('keyup', (e) => {
     const a = actionOf(e.key);
     if (ctx.ballReplay) return;
-    if (ctx.tutOpen) { if (ignoreKu === e.key) ignoreKu = null; return; }
+    if (ctx.lessonHold) { if (ignoreKu === e.key) ignoreKu = null; return; }
     if (ignoreKu !== null && ignoreKu === e.key) { ignoreKu = null; return; }
     ctx.logInput('ku', e.key);
     const rel = ctx.simNow();

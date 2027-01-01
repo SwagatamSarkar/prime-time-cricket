@@ -1,3 +1,4 @@
+import { lessonFact } from '../flow/lessons.js';
 // Split out of main.js (v8.32): the hit, fielding, cover and running between the wickets.
 import { AI_PLACE_SD, CATCH_RADIUS, FIELDER_ACCEL, FIELDER_SPEED, MATCHUP_WINDOW, NET, RED, SPOT_FAR, SPOT_NEAR, _p, _rs, allFielders, ball, ballMesh, batAssist, batSgn, bowler, bowlerAnim, coach, dbg, drsOn, farStumps, fielderReaction, forcedShot, fx, fxOn, fxr, gatherOff, holdBall, humanBats, innings, joinWhy, keeper, latOf, nearStumps, runners, showTiming, smooth01, sound, tipOf } from '../context.js';
 import { MIN_CATCH_CHANCE, RUN_REACT, THROW_RELEASE, THROW_SPEED, catchChance, chooseInterceptor, interceptPoint, overthrowChance, resolveRunning, runTime, shouldSetOff, spillBall, throwAccuracy } from '../../fielding/fielding.js';
@@ -144,6 +145,7 @@ export function registerHit(t, ms = null) { // ms: your own timing, shown in the
   dbg.hits = dbg.hits || [];
   dbg.hits.push({ type: shot.type, vx: +shot.vel[0].toFixed(1), left: hsg < 0, edge: shot.edge, six: S.hitInfo.six, t: +t.toFixed(2), sp: +Math.hypot(...shot.vel).toFixed(1), y: +ball.y.toFixed(2) });
   const g = gradeTiming(t, { mishit: shot.mishit, edge: shot.edge });
+  if (!S.swing.ai) lessonFact({ hit: true, t, mishit: !!shot.mishit, edge: !!shot.edge, side: shot.vel[0] * batSgn() > 0 ? 'off' : 'leg' });
   const moveWhy = S.bowlerKind === 'spin' ? 'turn' : Math.abs(S.variation.swing || 0) > 0 ? 'swing' : 'seam';
   const why = explainShot(shot); // v8.0: why it worked or failed (footwork, length, strengths, the kind of mishit)
   const head = shot.edge ? `Edge! · ${shot.edgeKind === 'movement' ? withMs(`beaten by ${moveWhy}`, ms) : withMs(g.label, ms)}` : shot.mishit && shot.mishitKind ? `${shot.label} · ${withMs(shot.mishitKind, ms)}` : `${shot.label} · ${withMs(g.label, ms)}`;

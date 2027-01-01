@@ -1,5 +1,13 @@
 # Changelog
 
+## v9.12.0: learn to play in the nets (2027-01-01)
+- **Learn to play** (home screen, beside Play match): hands-on lessons in the nets. Batting: timing, direction, loft, defend, stance, stepping out (keyboard only). Bowling: choosing a bowler, line, length, pace, variation, release, reviews.
+- A step passes only when you do it. Every ball gets a few words back, with a tip after two misses. Skip any step, leave at any time, replay one from the lesson list; progress is remembered.
+- Replaces the how-to-play cards that opened at the start of a first match. Nothing opens by itself now.
+- Lessons keep no run log, write no record, and put your ball machine and hint settings back.
+- Engine v0.27.0. Match play and seeded results are unchanged.
+- Not verified: a real phone (touch feel, frame rate, iPhone Safari), sound by ear.
+
 ## v9.11.0: polish pass (2027-01-01; display only)
 - Engine v0.26.0 (rounder shoulders).
 - The intro now plays over the ground: tap, balls, then the logo with the stadium behind it.

@@ -1,6 +1,6 @@
 // v8.24: the HUD pieces that touch only the page: the element table, the banner, the timing line, the lower-third strips
 // and the commentary ticker. Moved from main.js unchanged. Wall-clock timers stay here (nothing in this file reaches the sim).
-// `ctx`: isSimming() and isTutOpen() say whether the screen is busy, resultTime() is how long the result pause lasts now.
+// `ctx`: isSimming() and isHeld() say whether the screen is busy, resultTime() is how long the result pause lasts now.
 export const $ = (id) => document.getElementById(id);
 export const hud = {
   runs: $('runs'), overs: $('overs'), stand: $('stand'), over: $('over'), banner: $('banner'), bannerT: $('bannerT'), bannerS: $('bannerS'),
@@ -14,7 +14,7 @@ export const css = (hex) => '#' + hex.toString(16).padStart(6, '0');
 export const lum = (hex) => (((hex >> 16) & 255) * 0.3 + ((hex >> 8) & 255) * 0.59 + (hex & 255) * 0.11);
 export const vivid = (t) => css(lum(t.primary) < 55 ? t.secondary : t.primary);
 
-export function createHudControl({ isSimming, isTutOpen, resultTime }) {
+export function createHudControl({ isSimming, isHeld, resultTime }) {
   let bannerTimer = 0;
   // live: a call made while the ball is in play (NO BALL, FREE HIT). It sits high and clears quickly so it never covers the
   // ball or the pitch marker for the next delivery.
@@ -47,7 +47,7 @@ export function createHudControl({ isSimming, isTutOpen, resultTime }) {
   }
   function nextLower() {
     // v8.6: a cutscene or the menu hides the strip, so a card shown then would expire unseen (the opening cards were queued before the intro): hold it until the screen is back
-    if (lowerQueue.length && (document.body.classList.contains('cinematic') || document.body.classList.contains('in-menu') || isTutOpen())) { lowerBusy = true; setTimeout(nextLower, 300); return; }
+    if (lowerQueue.length && (document.body.classList.contains('cinematic') || document.body.classList.contains('in-menu') || isHeld())) { lowerBusy = true; setTimeout(nextLower, 300); return; }
     const item = lowerQueue.shift();
     if (!item) { lowerBusy = false; return; }
     lowerBusy = true;

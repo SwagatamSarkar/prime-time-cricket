@@ -35,7 +35,7 @@ export function createTouchLayer() {
   function take(e) {
     if (!e.target || e.target.tagName !== 'CANVAS') return false; // only the pitch view itself: panels and buttons keep their own taps
     if (!touchOn() || e.pointerType === 'mouse' && !/[?&]touch\b/.test(location.search)) return false;
-    if (S.helpOpen || S.paused || S.tutOpen) return false;
+    if (S.helpOpen || S.paused || S.lessonHold) return false;
     if (S.state === 'aim') return true; // a stray tap on the pitch view while bowling releases nothing
     if (!(S.userBatting && !S.simming && (S.state === 'runup' || S.state === 'bowling'))) return false;
     if (rec.active) return true; // a second finger is ignored
@@ -121,13 +121,13 @@ export function createTouchLayer() {
   const say = (text, key) => { if (seen(key)) return; mark(key); coach.textContent = text; coach.classList.add('show'); clearTimeout(coachTimer); coachTimer = setTimeout(() => coach.classList.remove('show'), 4500); };
   function sync() {
     const on = touchOn();
-    const ok = on && !S.paused && !S.helpOpen && !S.tutOpen && !S.simming;
+    const ok = on && !S.paused && !S.helpOpen && !S.lessonHold && !S.simming;
     const bat = ok && S.userBatting && (S.state === 'runup' || S.state === 'bowling');
     const aim = ok && S.state === 'aim';
     body.classList.toggle('t-bat', bat); body.classList.toggle('t-aim', aim);
     body.classList.toggle('t-bowl', ok && !S.userBatting && (S.state === 'aim' || S.state === 'runup' || S.state === 'bowling')); // v9.3: the one-line scoreboard strip while you bowl too
     body.classList.toggle('t-review', on && S.state === 'review' && !!S.drsRun && S.drsRun.phase === 'prompt' && !!S.drsRun.userSide);
-    body.classList.toggle('t-play', on && S.state !== 'menu' && !S.paused && !S.helpOpen && !S.tutOpen && !S.simming);
+    body.classList.toggle('t-play', on && S.state !== 'menu' && !S.paused && !S.helpOpen && !S.lessonHold && !S.simming);
     $('tDefend').classList.toggle('on', !!S.touchDefend);
     if (!on) return;
     if (bat) { say('Tap to swing. Swipe to aim, up to lift. Tap Defend to block the next ball.', COACH_BAT); $('tStance').textContent = { defend: 'Defend', attack: 'Attack' }[S.stance] || 'Balanced'; }
