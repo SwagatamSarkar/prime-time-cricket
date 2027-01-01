@@ -6,7 +6,11 @@ The single current handoff. Keep it short and current: replace old state instead
 
 Sego is a hobbyist who plays on a MacBook Air M2 and reports by hand-play. He works directly in this folder in VS Code. Repo `SwagatamSarkar/prime-time-cricket` (local folder `prime-time-cricket`). Read a file before you overwrite it, and do not delete anything he has not asked about.
 
-## State (2026-12-31): v9.10.1
+## State (2027-01-01): v9.11.0 on `feature/polish-pass`, not pushed or merged
+- Polish pass, display only, engine `v0.26.0` (details in `CHANGELOG.md`): intro over the ground, upright-phone intro fixes, one score bar (`#bug`), tighter laptop Broadcast view (`wideScreenZoom`, `src/camera/framing.js`), ground detail, the batter's settle (`settlePose`).
+- Not checked on a real phone or by ear. The live build is still v9.10.1.
+
+## Earlier state (2026-12-31): v9.10.1
 - **v9.10.0** added the Prime Time Games intro (`src/intro.js`, `?intro=on` to force it); **v9.10.1** a home-screen icon (`public/`). Display only.
 
 ## Earlier state (2026-12-29): v9.9.1, engine `v0.24.0`

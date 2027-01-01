@@ -1,5 +1,16 @@
 # Changelog
 
+## v9.11.0: polish pass (2027-01-01; display only)
+- Engine v0.26.0 (rounder shoulders).
+- The intro now plays over the ground: tap, balls, then the logo with the stadium behind it.
+- Upright phone: a dark backing behind the teams and toss at the start of a match, the toss on its own line; "skip" sits under the lineup cards.
+- One score bar (score, batters, bowler) in place of the corner boxes: along the bottom with a mouse, along the top on a touch screen.
+- Laptop Broadcast camera: a tighter picture until the ball is hit, dipped a little to sit above the score bar.
+- Ground: mower passes inside the stripes, the other strips on the square, ball marks and boot scuffs on the pitch.
+- Batting: an attacking stroke settles after the follow-through (hands and bat drop, weight moves forward) instead of holding still.
+- Play and seeded results are unchanged.
+- Not verified: a real phone or its frame rate, sound, and the new movement on a real screen.
+
 ## v9.10.1: a home-screen icon (2026-12-31; display only)
 - A tab icon and a phone home-screen icon: a ball over the pitch. There was none before.
 - Play is unchanged.
