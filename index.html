@@ -959,6 +959,13 @@
     #padsound[hidden] { display: none; } #padsound span { display: block; font: 500 13px system-ui, sans-serif; opacity: 0.8; margin-top: 4px; } #padsound span:empty { display: none; }
 
     body.ptg-live #menu, body.ptg-live #hud { visibility: hidden; } /* the Prime Time Games logo plays over the ground */
+    @media (max-aspect-ratio: 3/4) { /* upright phone: a dark backing behind the teams and toss, and the toss on its own line */
+      #intro .intro-top { left: 12px; right: 12px; top: 13%; padding: 14px 8px; border-radius: 14px; background: rgba(6, 14, 12, 0.74); }
+      #intro.stage-cards .intro-top, #intro.stage-batters .intro-top, #intro.stage-weather .intro-top, #intro.stage-play .intro-top { opacity: 0; }
+      #introSub .is { display: none; }
+      #introSub .im, #introSub .it { display: block; text-wrap: balance; }
+      #introSub .it { margin-top: 6px; letter-spacing: 1.5px; }
+    }
 </style>
 </head>
 <body>

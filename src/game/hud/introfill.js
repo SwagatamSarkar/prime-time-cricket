@@ -21,7 +21,10 @@ export function fillIntroCards({ cfg, battingTeam, fieldingTeam, battingRoster, 
   $('introFlagB').src = flagDataURL(fieldingTeam.id);
   $('introNameA').textContent = battingTeam.name.toUpperCase();
   $('introNameB').textContent = fieldingTeam.name.toUpperCase();
-  $('introSub').textContent = `${cfg.overs} overs · ${cfg.time}${cfg.weather && cfg.weather !== 'clear' && WEATHER[cfg.weather] ? ' · ' + WEATHER[cfg.weather].label.toLowerCase() : ''} · ${toss}`;
+  { // the match line and the toss line are separate spans, so an upright phone can put each on its own line
+    const sky = cfg.weather && cfg.weather !== 'clear' && WEATHER[cfg.weather] ? ' · ' + WEATHER[cfg.weather].label.toLowerCase() : '';
+    $('introSub').innerHTML = `<span class="im">${esc(`${cfg.overs} overs · ${cfg.time}${sky}`)}</span><span class="is"> · </span><span class="it">${esc(toss)}</span>`;
+  }
   { // v8.6: the weather report card (shown as its own stage after the team cards)
     const wr = weatherReport({ venueId: loadedVenue, weatherId: cfg.weather, time: cfg.time });
     $('wcard').innerHTML = `<div class="wk">WEATHER AND PITCH REPORT</div><div class="wt">${esc(wr.title)}</div>` +
