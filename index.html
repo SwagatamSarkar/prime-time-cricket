@@ -958,6 +958,7 @@
     #padsound { position: fixed; left: 50%; bottom: calc(5vh + var(--sab)); transform: translateX(-50%); z-index: 300; padding: 12px 22px; border-radius: 14px; background: rgba(10,24,18,0.94); border: 1px solid var(--accent, #7be0a0); color: #fff; font: 700 18px system-ui, sans-serif; text-align: center; cursor: pointer; }
     #padsound[hidden] { display: none; } #padsound span { display: block; font: 500 13px system-ui, sans-serif; opacity: 0.8; margin-top: 4px; } #padsound span:empty { display: none; }
 
+    /* ---- polish pass: intro, lineup skip and the score bar (display only) ---- */
     body.ptg-live #menu, body.ptg-live #hud { visibility: hidden; } /* the Prime Time Games logo plays over the ground */
     @media (max-aspect-ratio: 3/4) { /* upright phone: a dark backing behind the teams and toss, and the toss on its own line */
       #intro .intro-top { left: 12px; right: 12px; top: 13%; padding: 14px 8px; border-radius: 14px; background: rgba(6, 14, 12, 0.74); }
@@ -968,12 +969,61 @@
     }
     /* phones: "skip" sits in the lower letterbox bar, under every card */
     @media (max-aspect-ratio: 3/4), (max-height: 480px) { .introskip { right: 16px; bottom: max(calc(4.5% - 9px), var(--sab)); } }
+
+    /* ---- the score bar: score, batters and bowler in one strip. Along the bottom with a mouse, along the top on a touch screen ---- */
+    #bug { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(10px + var(--sab)); display: flex; align-items: stretch; justify-content: center; gap: 2px; width: max-content; max-width: calc(100vw - 24px); filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45)); }
+    body.in-menu #bug, body.cinematic #bug { display: none !important; }
+    #bug #score { top: auto !important; left: auto !important; }
+    :where(#bug) #score { position: relative; min-width: 0; border-radius: 12px 0 0 12px; overflow: visible; display: grid; grid-template-columns: auto auto; align-content: center; border-top: 3px solid #ffd23f; }
+    :where(#bug) #score::before { border-radius: 10px 0 0 10px; }
+    :where(#bug) #scoreTop { grid-column: 1; grid-row: 1 / span 3; padding: 5px 12px 5px 16px; gap: 10px; }
+    :where(#bug) #scoreTop > div { display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: baseline; justify-content: start; white-space: nowrap; }
+    :where(#bug) #scoreTop > div > :is(#overs, #stand, #drsinfo) { grid-column: 1 / -1; }
+    :where(#bug) #score .big { font-size: 26px; } :where(#bug) #score .sub { font-size: 11.5px; margin: 0; }
+    :where(#bug) #over { grid-column: 2; align-self: center; padding: 3px 10px; min-height: 22px; gap: 4px; }
+    :where(#bug) #over span { min-width: 22px; height: 22px; line-height: 22px; font-size: 12px; }
+    :where(#bug) #chase { grid-column: 2; padding: 0 10px 4px; max-width: 260px; font-size: 12px; }
+    :where(#bug) #ticker { position: absolute; left: 0; bottom: calc(100% + 6px); max-width: 330px; border-radius: 10px; background: var(--glass); }
+    :where(#bug) #cards { position: static; display: flex; flex-direction: column; justify-content: stretch; gap: 2px; }
+    :where(#bug) #cards .pcard { flex: 1; min-width: 190px; border-radius: 0; padding: 3px 12px 5px 14px; gap: 12px; font-size: 13px; }
+    :where(#bug) #bowlcard { position: static; display: flex; text-align: left; }
+    :where(#bug) #bowlcard .pcard { min-width: 170px; border-radius: 0 12px 12px 0; padding: 3px 14px 3px 12px; font-size: 13px; gap: 12px; }
+    /* what sat between the two old corners now sits above the bar */
+    #controls { bottom: calc(74px + var(--sab)); }
+    #hintkey { left: auto; right: calc(16px + var(--sar)); transform: none; }
+    body:not(.touch-only).aiming #bug { bottom: auto; top: calc(10px + var(--sat)); } /* the bowling meter has the bottom of the screen */
+    @media (max-width: 900px) { body:not(.touch-only) #bug { flex-wrap: wrap; width: calc(100vw - 24px); } }
+    /* touch screens: the bar goes along the top, clear of the thumbs' controls and the Menu, Pause and Full buttons */
+    body.touch-only #bug { left: calc(10px + var(--sal)); transform: none; top: calc(8px + var(--sat)); bottom: auto; max-width: calc(100vw - 262px); justify-content: flex-start; }
+    body.touch-only :where(#bug) #score { max-width: none; }
+    body.touch-only :where(#bug) #ticker { display: none; }
+    body.touch-only :where(#bug) :is(#stand, #drsinfo) { display: none; }
+    body.touch-only :where(#bug) #cards { left: auto; right: auto; min-width: 0; }
+    body.touch-only :where(#bug) #cards .pcard, body.touch-only :where(#bug) #bowlcard .pcard { min-width: 0; width: auto; font-size: 11px; gap: 6px; padding: 2px 7px 4px 10px; }
+    body.touch-only :where(#bug) #bowlcard { right: auto; bottom: auto; min-width: 0; }
+    body.touch-only :where(#bug) .pcard .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.touch-only :where(#bug) .pcard .nm small { display: none; }
+    @media (orientation: portrait) {
+      body.touch-only #bug { top: calc(66px + var(--sat)); width: min(370px, calc(100vw - 20px)); max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; }
+      body.touch-only :where(#bug) #score { grid-column: 1 / -1; border-radius: 10px 10px 0 0; }
+      body.touch-only :where(#bug) #bowlcard .pcard { flex: 1; border-radius: 0 0 10px 0; }
+      body.touch-only :where(#bug) #cards .pcard { border-radius: 0 0 0 10px; }
+    }
+    @media (orientation: landscape) and (max-height: 480px) { body.touch-only #radar { top: 150px; width: 84px; height: 84px; } }
+    @media (max-height: 480px), (orientation: portrait) { /* a live ball on a phone: one line of names, and what hangs under the bar moves down past it */
+      body.touch-only:is(.t-bat, .t-bowl) #cards .pcard + .pcard { display: none; }
+    }
+    @media (orientation: portrait) {
+      body.touch-only:is(.t-bat, .t-bowl) #simbar { top: calc(134px + var(--sat)); }
+      body.touch-only:is(.t-bat, .t-bowl) :is(#radar, #tCoach, #delivery) { top: calc(178px + var(--sat)); }
+    }
 </style>
 </head>
 <body>
   <div id="fade"></div>
   <div id="perf" aria-hidden="true"></div>
   <div id="hud">
+    <div id="bug">
     <div id="score" class="panel">
       <div id="scoreTop">
         <img id="flag" alt="" />
@@ -991,6 +1041,7 @@
     </div>
     <div id="cards"><div class="pcard" id="bat1"></div><div class="pcard" id="bat2"></div></div>
     <div id="bowlcard"><div class="pcard" id="bowl1"></div></div>
+    </div>
     <div id="topright">
       <span id="ver">v5</span>
       <button class="pill" id="btn-time" title="Cycle day / dusk / night (T)">Day</button>
